@@ -20,8 +20,10 @@ jobs:
       - run: npm ci
       - uses: actions/configure-pages@v5
         id: pages
+      # GitHub Pages serves the site from a sub-path, so this copy uses relative paths and hash routes.
       - run: npm run build
         env:
+          VITE_HASH: '1'
           SETQ_PUBLIC_URL: ${{ steps.pages.outputs.base_url }}
       - uses: actions/upload-pages-artifact@v4
         with:

@@ -1,0 +1,24 @@
+/* The plain document. Used when the browser cannot draw the 3D scene, when a script fails, and
+   (with the ".static " prefix removed by tools/prerender.mjs) when scripts are switched off.
+   Every word of the site stays readable; only the film is missing.
+   Keep every selector starting with ".static " so the prerender step can reuse the rules. */
+.static #loader, .static #stage, .static #ov, .static #flash, .static #veil, .static .stacknav, .static .session, .static .hint, .static .readout, .static .livecard, .static .legend { display: none !important; }
+.static .bar { position: absolute; }
+.static .bar::before { display: none; }
+.static #film { height: auto; }
+.static .shot { position: relative; inset: auto; visibility: visible !important; pointer-events: auto; min-height: 88svh; display: flex; flex-direction: column; justify-content: center; padding: 132px var(--m) 88px; background: var(--void); border-bottom: 1px solid var(--rule); }
+.static .shot::after, .static .stage::after { display: none; }
+.static .shot .copy { position: relative; left: auto; right: auto; top: auto; bottom: auto; transform: none; width: min(100%, 780px); }
+.static .shot .fig, .static .shot .specs { position: static; margin-top: 44px; }
+.static .shot.ink, .static .copy.ink { color: var(--light); --fg: var(--light); --fg2: #b4b7bd; --fg3: #7d8188; --rule: rgba(255, 255, 255, 0.16); }
+.static .shot .btn.ink { background: var(--light); color: var(--ink); }
+.static .shot .btn.ink i { background: var(--ink); }
+.static .shot .btn.ink i::before { background: var(--light); }
+.static .shot .btn.ink i::after { border-color: var(--light); }
+.static .ln > span, .static .rv { transform: none !important; opacity: 1 !important; visibility: visible !important; animation: none !important; }
+.static [data-rv], .static .view .sheet .grid > *, .static .view .slab .grid > *, .static .stage .copy > *, .static .plates li { opacity: 1 !important; transform: none !important; }
+.static .receipt .tape { transform: none; transition: none; }
+.static .stage, .static .stage.tall { min-height: 0; background: var(--coal); border-bottom: 1px solid var(--rule); }
+.static .stage .copy, .static .stage .copy.wide, .static .stage .copy.top { position: relative; min-height: 72svh; margin-left: 0; padding: 132px var(--m) 88px; width: min(100%, calc(820px + 2 * var(--m))); justify-content: center; }
+.static .stage[data-scrim]::before { display: none; }
+.static .sheet.first, .static .stage + .slab { border-radius: 0; box-shadow: none; }

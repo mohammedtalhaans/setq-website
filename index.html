@@ -1,27 +1,19 @@
 <!doctype html>
 <html lang="en-AU">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f5f2eb" />
-    <title>SetQ — Your gym, one step ahead.</title>
-    <meta
-      name="description"
-      content="Meet SetQ, the AI native operating system for gyms. Turn equipment activity into clearer decisions, smarter floor planning, and a more connected operation. Explore early access."
-    />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SetQ. Every rep, seen.</title>
+    <meta name="description" content="SetQ reads every lift on the machines a gym already owns, with one line of infrared light. No cameras. No wearables. No new machines." />
+    <meta name="theme-color" content="#030304" />
     <link rel="canonical" href="https://setq.com.au/" />
-    <link rel="icon" type="image/svg+xml" href="./brand/setq-symbol.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="SetQ — Your gym, one step ahead." />
-    <meta
-      property="og:description"
-      content="The AI native operating system for gyms. A feel for your floor. A head for your business."
-    />
+    <meta property="og:site_name" content="SetQ" />
+    <meta property="og:title" content="SetQ. Every rep, seen." />
+    <meta property="og:description" content="One line of infrared light on the machines a gym already owns. No cameras. No wearables. No new machines." />
     <meta property="og:url" content="https://setq.com.au/" />
-    <meta
-      property="og:image"
-      content="https://setq.com.au/social-preview.png"
-    />
+    <meta property="og:image" content="https://setq.com.au/social-preview.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json">
       {
@@ -31,27 +23,1112 @@
         "url": "https://setq.com.au/",
         "logo": "https://setq.com.au/brand/setq-symbol.svg",
         "email": "founder@setq.com.au",
-        "description": "An AI native operating system for gyms, beginning with equipment and floor intelligence."
+        "address": { "@type": "PostalAddress", "addressLocality": "Melbourne", "addressRegion": "VIC", "addressCountry": "AU" },
+        "description": "SetQ measures every lift on pin-loaded gym machines with one line of infrared light."
       }
     </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&family=Geist+Mono:wght@400;500&family=Barlow+Condensed:ital,wght@1,900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/styles/main.css" />
+    <link rel="stylesheet" href="/src/styles/static.css" />
+    <!--noscript-->
   </head>
-  <body>
-    <div id="root"></div>
-    <noscript
-      ><p
-        style="
-          padding: 20px;
-          text-align: center;
-          color: #594431;
-          font-family: sans-serif;
-        "
-      >
-        Enable JavaScript for the interactive views, or
-        <a href="mailto:founder@setq.com.au?subject=SetQ%20demo%20request"
-          >email founder@setq.com.au to discuss a demo</a
-        >.
-      </p></noscript
-    >
-    <script type="module" src="/src/main.jsx"></script>
+  <body class="loading" data-route="home">
+    <canvas id="stage" aria-hidden="true"></canvas>
+    <div id="flash" aria-hidden="true"></div>
+    <svg id="ov" aria-hidden="true"></svg>
+    <div id="veil" aria-hidden="true"></div>
+    <div id="loader" aria-hidden="true"><i></i></div>
+
+    <header class="bar">
+      <a class="brand" href="/" data-link aria-label="SetQ, home">
+        <svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.8" /><path d="M18.2 18.2 25 25" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /><circle cx="12" cy="12" r="2.6" fill="#ff3b2a" /></svg>
+        <span>SetQ</span>
+      </a>
+      <div class="session" aria-hidden="true"><canvas id="trace" width="184" height="44"></canvas><span id="sessionLabel">Session / rep 00</span></div>
+      <nav class="links" aria-label="Site">
+        <a href="/product" data-link data-nav="product">Product</a>
+        <a href="/company" data-link data-nav="company">Company</a>
+        <a href="/investors" data-link data-nav="investors">Investors</a>
+        <a class="pill" href="/founding-gyms" data-link>Founding gyms</a>
+        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+      </nav>
+    </header>
+
+    <div id="menu" hidden>
+      <nav aria-label="Menu">
+        <a href="/" data-link><span>00</span>The film</a>
+        <a href="/product" data-link><span>01</span>Product</a>
+        <a href="/company" data-link><span>02</span>Company</a>
+        <a href="/investors" data-link><span>03</span>Investors</a>
+        <a href="/founding-gyms" data-link><span>04</span>Founding gyms</a>
+      </nav>
+      <p>Every rep, <em>seen.</em></p>
+    </div>
+
+    <nav class="stacknav" aria-label="The nine sets">
+      <i class="pin" aria-hidden="true"></i>
+      <a href="#" data-set="0" title="The rep">01</a><a href="#" data-set="1" title="The line">02</a><a href="#" data-set="2" title="The sensor">03</a><a href="#" data-set="3" title="The floor">04</a><a href="#" data-set="4" title="The member">05</a><a href="#" data-set="5" title="The desk">06</a><a href="#" data-set="6" title="The kit">07</a><a href="#" data-set="7" title="The company">08</a><a href="#" data-set="8" title="Your gym">09</a>
+    </nav>
+
+    <!-- ============================== HOME: THE FILM ============================== -->
+    <div class="view" id="view-home">
+      <main id="film">
+        <i class="anchor"></i><i class="anchor"></i><i class="anchor"></i><i class="anchor"></i><i class="anchor"></i><i class="anchor"></i><i class="anchor"></i>
+
+        <section class="shot s1">
+          <div class="copy">
+            <p class="tag rv"><span class="plate">01</span>The rep</p>
+            <h1><span class="ln"><span>Every rep,</span></span><span class="ln"><span><em>seen.</em></span></span></h1>
+            <p class="lede rv">SetQ reads every lift on the machines your gym already owns, with a single line of infrared light.</p>
+            <p class="strong rv">No cameras. No wearables. No new machines.</p>
+            <p class="cta rv"><a class="btn" href="/founding-gyms" data-link>Bring SetQ to your gym<i></i></a><a class="txt" href="/investors" data-link>For investors</a></p>
+          </div>
+          <dl class="readout rv" aria-hidden="true">
+            <div class="big"><dt>Height</dt><dd><span id="roH">000</span><small>mm</small></dd></div>
+            <div class="row"><dt>Velocity</dt><dd id="roV">0.00 m/s</dd></div>
+            <div class="row"><dt>Rep</dt><dd id="roR">00</dd></div>
+            <div class="row live"><dt><i></i>Reading</dt><dd>30 Hz</dd></div>
+          </dl>
+          <p class="hint rv" aria-hidden="true"><i></i>Scroll to lift</p>
+          <p class="fig rv"><span>Fig. 01</span>One lift, read by one line of light</p>
+        </section>
+
+        <section class="shot s2">
+          <div class="copy">
+            <p class="tag rv"><span class="plate">02</span>The line</p>
+            <h2><span class="ln"><span>The oldest instrument is</span></span><span class="ln"><span>a weight on a line.</span></span><span class="ln"><span>Ours is made of <em>light.</em></span></span></h2>
+            <p class="lede rv"><strong>Meridian</strong> is the line everything is measured from. It fuses infrared time of flight with motion sensing, thirty times a second, to the millimetre.</p>
+          </div>
+          <p class="fig rv"><span>Fig. 02</span>The beam becomes the time axis</p>
+        </section>
+
+        <section class="shot s3">
+          <div class="copy">
+            <p class="tag rv"><span class="plate">03</span>The sensor</p>
+            <h2 class="name"><span class="ln"><span>Heron.</span></span></h2>
+            <p class="lede rv">Two senses in one instrument the size of a matchbox. It clips to the top plate in seconds and runs for six weeks on a charge.</p>
+            <p class="more rv"><a class="txt" href="/product" data-link>The whole product</a></p>
+          </div>
+          <ul class="specs">
+            <li><b>58<small>mm</small></b><span>End to end</span></li>
+            <li><b>24<small>g</small></b><span>On the plate</span></li>
+            <li><b>30<small>Hz</small></b><span>Readings a second</span></li>
+            <li><b>6<small>weeks</small></b><span>On one charge</span></li>
+          </ul>
+          <p class="fig rv"><span>Fig. 03</span>Heron, taken apart along its own line</p>
+        </section>
+
+        <section class="shot s4">
+          <div class="copy">
+            <p class="tag rv"><span class="plate">04</span>The floor</p>
+            <h2><span class="ln"><span>Now every</span></span><span class="ln"><span><em>machine.</em></span></span></h2>
+            <p class="lede rv">Every Heron reports to one live picture of your floor. What is free, what is busy, and what has not moved all week.</p>
+            <p class="count rv"><b id="freeN">7</b><span>of 12 free<br />right now</span></p>
+            <p class="legend rv"><span><i class="free"></i>Free</span><span><i class="use"></i>In use</span></p>
+          </div>
+          <p class="fig rv"><span>Fig. 04</span>Twelve machines, twelve lines of light</p>
+        </section>
+
+        <section class="shot s5">
+          <div class="copy">
+            <p class="tag rv"><span class="plate">05</span>The member</p>
+            <h2><span class="ln"><span>Two taps to a</span></span><span class="ln"><span><em>free</em> machine.</span></span></h2>
+            <p class="lede rv">Members see the floor before they leave the change room. Then they lift, and the log writes itself. No typing between sets.</p>
+          </div>
+          <div class="livecard rv" aria-hidden="true">
+            <p><i></i>Live <b>Chest press 1</b></p>
+            <svg viewBox="0 0 240 70" preserveAspectRatio="none"><path id="liveTrace" fill="none" stroke="#111214" stroke-width="1.6" stroke-linejoin="round" /><line id="liveCursor" y1="0" y2="70" stroke="#ff3b2a" stroke-width="1.6" /></svg>
+            <dl><div><dt>Rep</dt><dd id="liveRep">06</dd></div><div><dt>Load</dt><dd>40 kg</dd></div><div><dt>Tempo</dt><dd>1.1 / 1.8</dd></div></dl>
+          </div>
+          <p class="fig rv"><span>Fig. 05</span>The SetQ app, as your members see it</p>
+        </section>
+
+        <section class="shot s6">
+          <div class="copy">
+            <p class="tag rv"><span class="plate">06</span>The desk</p>
+            <h2><span class="ln"><span>Run the floor</span></span><span class="ln"><span>on <em>facts.</em></span></span></h2>
+            <p class="lede rv">Control shows which machines earn their floor space, when the rush really starts, and what needs service before a member tells you.</p>
+          </div>
+          <p class="fig rv"><span>Fig. 06</span>Control at the front desk. The red line is your time, now</p>
+        </section>
+
+        <section class="shot s7 ink">
+          <div class="copy">
+            <p class="tag rv"><span class="plate">07</span>The kit</p>
+            <h2><span class="ln"><span>Everything you need.</span></span><span class="ln"><span><em>Nothing</em> to rip out.</span></span></h2>
+            <p class="lede rv">SetQ clips onto the pin-loaded machines you already own. A floor of twelve is live in an afternoon.</p>
+            <ol class="steps">
+              <li class="rv"><b>01</b>Clip a Heron to each top plate.</li>
+              <li class="rv"><b>02</b>Plug in the Pharos.</li>
+              <li class="rv"><b>03</b>Open Control. Your floor is live.</li>
+            </ol>
+          </div>
+          <p class="fig rv"><span>Fig. 07</span>Heron, Pharos, the app and Control</p>
+        </section>
+      </main>
+
+      <section class="sheet first" id="set-08">
+        <div class="grid">
+          <p class="tag c-label" data-rv><span class="plate">08</span>The company</p>
+          <h2 class="display c-main" data-rv>We are giving every gym a <em>sense</em> it has never had.</h2>
+          <div class="c-main prose serif" data-rv>
+            <p>The strength floor is the most valuable room in fitness, and the only one nobody can see. Cardio has had screens for twenty years. The iron has had a pin and a guess.</p>
+            <p>We started SetQ to end that. Not with cameras on the ceiling or straps on the wrist, but with an instrument small enough to disappear and exact enough to trust.</p>
+          </div>
+          <div class="c-main doors" data-rv>
+            <a href="/company" data-link><span class="k">The company</span><span class="v">Our letter, how we build, and where this goes</span><i></i></a>
+            <a href="/investors" data-link><span class="k">Investors</span><span class="v">The largest unmeasured room in fitness</span><i></i></a>
+            <a href="/product" data-link><span class="k">Product</span><span class="v">Heron, Meridian, Pharos, the app and Control</span><i></i></a>
+          </div>
+        </div>
+      </section>
+
+      <section class="sheet" id="founding-gyms">
+        <div class="grid">
+          <p class="tag c-label" data-rv><span class="plate">09</span>Your gym</p>
+          <div class="apply" data-rv>
+            <h2 class="display">Be one of the first gyms that can <em>see.</em></h2>
+            <p class="lede">The founding programme opens in 2027. A small first group of gyms, installed by us, with a direct line to the people building it.</p>
+            <p class="places"><b>12</b><span>founding places<br />in the first group</span></p>
+            <form id="apply" action="mailto:founder@setq.com.au" method="post" enctype="text/plain" novalidate>
+              <div class="seg" role="radiogroup" aria-label="I am"><label><input type="radio" name="role" value="gym" checked /><span>I run a gym</span></label><label><input type="radio" name="role" value="investor" /><span>I invest</span></label><label><input type="radio" name="role" value="join" /><span>I want to join</span></label></div>
+              <label class="f"><span>Your name</span><input name="name" autocomplete="name" required /></label>
+              <label class="f"><span id="orgLabel">Gym</span><input name="org" id="org" autocomplete="organization" required /></label>
+              <label class="f"><span>Email</span><input name="email" type="email" autocomplete="email" required /></label>
+              <label class="f" id="machinesField"><span>Pin-loaded machines</span><select name="machines"><option>Up to 20</option><option>20 to 50</option><option>50 to 100</option><option>More than 100</option></select></label>
+              <button class="btn ink" type="submit"><span>Apply for a founding place</span><i></i></button>
+              <p class="note" id="formNote" role="status"></p>
+              <p class="consent">This opens an email to us in your own mail app. We use what you send only to reply. See our <a href="/privacy" data-link>privacy policy</a>.</p>
+            </form>
+          </div>
+          <aside class="receipt" id="receipt" aria-label="A receipt of your visit">
+            <div class="slot"><div class="tape">
+              <p class="r-brand">SetQ<span>Session receipt</span></p>
+              <p class="r-row"><span id="rDate">Today</span><span id="rTime">Now</span></p>
+              <hr />
+              <p class="r-row"><span>Sets completed</span><b id="rSets">0 / 9</b></p>
+              <p class="r-row"><span>Reps</span><b id="rReps">0</b></p>
+              <p class="r-row"><span>Distance scrolled</span><b id="rDist">0.0 m</b></p>
+              <p class="r-row"><span>Time under tension</span><b id="rTut">00:00</b></p>
+              <p class="r-row"><span>Peak velocity</span><b id="rPeak">0.0 m/s</b></p>
+              <hr />
+              <p class="r-total"><span>Total</span><b>One full session.</b></p>
+              <svg class="r-trace" id="rTrace" viewBox="0 0 300 54" preserveAspectRatio="none"><path fill="none" stroke="#111214" stroke-width="1.2" /></svg>
+              <p class="r-issued"><span>Issued to</span><b id="rOrg">&nbsp;</b></p>
+              <i class="sign"></i>
+              <p class="r-foot">Every rep, seen. Even yours.</p>
+            </div></div>
+          </aside>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============================== PRODUCT ============================== -->
+    <div class="view" id="view-product" hidden>
+      <section class="stage" data-pose="macro">
+        <div class="copy">
+          <p class="tag"><span class="plate">P</span>Product</p>
+          <h1 class="h-page">One instrument.<br />The whole <em>floor.</em></h1>
+          <p class="lede">Heron sits on the top plate of any pin-loaded machine and reads every lift. Pharos carries it to the cloud. The app and Control put it in front of the people who need it.</p>
+          <ol class="index">
+            <li><a href="#" data-jump="p-heron"><span>01</span>Heron<em>The sensor</em></a></li>
+            <li><a href="#" data-jump="p-meridian"><span>02</span>Meridian<em>The sensing</em></a></li>
+            <li><a href="#" data-jump="p-pharos"><span>03</span>Pharos<em>The gateway</em></a></li>
+            <li><a href="#" data-jump="p-app"><span>04</span>The app<em>For members</em></a></li>
+            <li><a href="#" data-jump="p-control"><span>05</span>Control<em>For staff and owners</em></a></li>
+            <li><a href="#" data-jump="p-specs"><span>06</span>Specifications<em>In full</em></a></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="stage tall" id="p-heron" data-pose="explode">
+        <div class="copy">
+          <p class="tag"><span class="plate">01</span>The sensor</p>
+          <h2 class="name">Heron.</h2>
+          <p class="lede">A heron stands perfectly still and misses nothing. Ours rides the top plate of a weight stack and reads every lift in infrared light.</p>
+          <p class="origin">Named for Heron of Alexandria, who wrote the first manual on lifting weight with machines, and showed that light takes the shortest path. Two thousand years later the two ideas are one instrument.</p>
+        </div>
+      </section>
+      <section class="slab">
+        <div class="grid">
+          <p class="tag c-label"><span class="plate">01.1</span>Anatomy</p>
+          <dl class="parts c-main">
+            <div><dt>Infrared window</dt><dd>Black glass in a polished ring. The light leaves and returns through it, and nothing else gets in.</dd></div>
+            <div><dt>Aluminium body</dt><dd>Machined from one piece and anodised. It will be knocked by plates and wiped with disinfectant every day of its life.</dd></div>
+            <div><dt>Sensing and radio</dt><dd>A time-of-flight sensor, an accelerometer and a low-energy radio on one board of our own design.</dd></div>
+            <div><dt>Six-week cell</dt><dd>It sleeps the moment the stack is home, and wakes on the first millimetre of movement. Charge it over USB-C.</dd></div>
+            <div><dt>Magnetic mount</dt><dd>It grips the steel of the top plate. No drilling, no adhesive, no tools. Staff lift it off to charge it.</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="stage tall" id="p-meridian" data-pose="line">
+        <div class="copy top">
+          <p class="tag"><span class="plate">02</span>The sensing</p>
+          <h2 class="name">Meridian.</h2>
+          <p class="lede">A meridian is the line everything else is measured from. Ours is a beam of infrared light from the top plate to the frame above it.</p>
+        </div>
+      </section>
+      <section class="slab">
+        <div class="grid">
+          <p class="tag c-label"><span class="plate">02.1</span>How it reads a rep</p>
+          <div class="c-main cols3">
+            <div><span class="n">A</span><h4>Light gives the height</h4><p>The beam times its own journey to the frame and back. That is the height of the stack, to the millimetre.</p></div>
+            <div><span class="n">B</span><h4>Motion gives the instant</h4><p>An accelerometer feels the first movement, wakes the sensor, and fills in what light alone would miss.</p></div>
+            <div><span class="n">C</span><h4>Together, one reading</h4><p>Thirty times a second the two become a single trace: every rep, its range, its tempo and the rest between.</p></div>
+          </div>
+          <p class="tag c-label"><span class="plate">02.2</span>What it reads</p>
+          <ul class="reads c-main">
+            <li><b>Reps</b><span>Counted as they happen</span></li>
+            <li><b>Range</b><span>How far, every time</span></li>
+            <li><b>Tempo</b><span>Up, hold and down</span></li>
+            <li><b>Rest</b><span>Between sets, to the second</span></li>
+            <li><b>Use</b><span>Which machine, how long</span></li>
+          </ul>
+          <p class="tag c-label"><span class="plate">02.3</span>What it cannot see</p>
+          <p class="c-main statement">Faces. Bodies. Names. There is no camera in it and no microphone. A line of light cannot recognise anyone, and that is the point.</p>
+        </div>
+      </section>
+
+      <section class="stage" id="p-pharos" data-pose="kit">
+        <div class="copy ink">
+          <p class="tag"><span class="plate">03</span>The gateway</p>
+          <h2 class="name">Pharos.</h2>
+          <p class="lede">Every Heron on the floor reports to one Pharos, and Pharos reports to the cloud over the gym’s own connection. One covers a floor. There is nothing for staff to manage.</p>
+          <p class="origin">Named for the lighthouse of Alexandria, the first light built to be seen by everyone who needed it.</p>
+        </div>
+      </section>
+
+      <section class="stage" id="p-app" data-pose="phone">
+        <div class="copy">
+          <p class="tag"><span class="plate">04</span>For members</p>
+          <h2>The <em>app.</em></h2>
+          <p class="lede">Members see which machines are free before they leave the change room. They tap a tag, lift, and the set logs itself. At the end they get a receipt of the work they did.</p>
+        </div>
+      </section>
+
+      <section class="stage" id="p-control" data-pose="desk">
+        <div class="copy">
+          <p class="tag"><span class="plate">05</span>For staff and owners</p>
+          <h2><em>Control.</em></h2>
+          <p class="lede">Staff see the floor live and know what needs attention. Owners see which machines earn their space, when the rush really starts, and what to service before a member reports it.</p>
+        </div>
+      </section>
+
+      <section class="sheet first">
+        <div class="grid">
+          <p class="tag c-label"><span class="plate">06</span>Installation</p>
+          <h2 class="display c-main">Live in an <em>afternoon.</em></h2>
+          <ol class="install c-main">
+            <li><b>1</b><h4>Clip</h4><p>A Heron goes on the top plate of each machine. It holds by magnet. Each one takes seconds.</p></li>
+            <li><b>2</b><h4>Plug</h4><p>Pharos goes anywhere with power and a connection. The sensors find it on their own.</p></li>
+            <li><b>3</b><h4>Open</h4><p>Name your machines in Control. The floor is live, and your members can see it.</p></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="sheet" id="p-specs">
+        <div class="grid">
+          <p class="tag c-label"><span class="plate">07</span>Specifications</p>
+          <div class="c-main">
+            <table class="spec">
+              <caption>Heron</caption>
+              <tr><th>Size</th><td>58 × 36 × 14 mm</td></tr>
+              <tr><th>Weight</th><td>24 g</td></tr>
+              <tr><th>Sensing</th><td>Infrared time of flight, fused with a three-axis accelerometer</td></tr>
+              <tr><th>Rate</th><td>30 readings a second</td></tr>
+              <tr><th>Resolution</th><td>1 mm</td></tr>
+              <tr><th>Battery</th><td>Six weeks per charge. USB-C</td></tr>
+              <tr><th>Radio</th><td>Bluetooth Low Energy</td></tr>
+              <tr><th>Mount</th><td>Magnetic. No tools</td></tr>
+              <tr><th>Light</th><td>Class 1 infrared. Eye safe</td></tr>
+            </table>
+            <table class="spec">
+              <caption>Pharos</caption>
+              <tr><th>Size</th><td>110 × 110 × 26 mm</td></tr>
+              <tr><th>Coverage</th><td>One per floor</td></tr>
+              <tr><th>Connection</th><td>Wi-Fi or Ethernet, on the gym’s own network</td></tr>
+              <tr><th>Power</th><td>USB-C</td></tr>
+            </table>
+            <table class="spec">
+              <caption>Software</caption>
+              <tr><th>Members</th><td>The SetQ app for iPhone and Android</td></tr>
+              <tr><th>Staff</th><td>Control, in any browser</td></tr>
+              <tr><th>Floor</th><td>A live display for any screen in the gym</td></tr>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="sheet">
+        <div class="grid">
+          <p class="tag c-label"><span class="plate">08</span>Questions</p>
+          <div class="faq c-main">
+            <details><summary>Will it work on my machines?</summary><p>If a machine has a weight stack and a selector pin, yes. That covers most of a strength floor: presses, pulldowns, rows, leg machines and cable stations.</p></details>
+            <details><summary>Do members have to wear or carry anything?</summary><p>No. The machine is measured, not the person. A phone is only needed if a member wants their own log.</p></details>
+            <details><summary>Is there a camera?</summary><p>No. Heron has no camera and no microphone. It measures the distance to a piece of steel.</p></details>
+            <details><summary>What happens when a battery runs low?</summary><p>Control tells staff about a week ahead. Lift the sensor off, charge it by USB-C, and put it back.</p></details>
+            <details><summary>Does it need my Wi-Fi?</summary><p>Pharos uses the gym’s own connection, by Wi-Fi or cable. The sensors talk to Pharos, not to your network.</p></details>
+            <details><summary>What does it cost?</summary><p>Founding gyms get founding terms. Tell us about your floor and we will come back with a number.</p></details>
+          </div>
+        </div>
+      </section>
+
+      <section class="slab closing">
+        <div class="grid">
+          <h2 class="display c-wide">Bring SetQ to your <em>gym.</em></h2>
+          <p class="c-wide"><a class="btn" href="/founding-gyms" data-link>Apply for a founding place<i></i></a></p>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============================== COMPANY ============================== -->
+    <div class="view" id="view-company" hidden>
+      <section class="sheet hero-sheet">
+        <div class="grid">
+          <p class="tag c-label"><span class="plate">C</span>Company</p>
+          <h1 class="display xl c-wide">We are giving every gym a <em>sense</em> it has never had.</h1>
+        </div>
+      </section>
+
+      <section class="sheet">
+        <div class="grid">
+          <p class="tag c-label"><span class="plate">01</span>A letter</p>
+          <div class="letter c-main">
+            <p class="first">The strength floor is the most valuable room in fitness, and the only one nobody can see. Cardio has had screens for twenty years. The iron has had a pin and a guess.</p>
+            <p>An owner can tell you what a treadmill did last Tuesday. They cannot tell you whether the leg press was used at all. A member can tell you how far they ran in March. They cannot tell you what they lifted last week without a notebook.</p>
+            <p>We started SetQ to end that. Not with cameras on the ceiling or straps on the wrist, but with an instrument small enough to disappear and exact enough to trust. One line of light on every machine a gym already owns.</p>
+            <p>We design the optics, lay out the boards, write the firmware, run the cloud and build the apps ourselves, because that is the only way the whole thing feels like one product. We are starting with the machines that fill every gym on earth. We do not intend to stop there.</p>
+            <p class="signed"><span>Mohammed Ansari</span><span>Kavindu Gamage</span><span>Ridvan Yilmaz</span></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="slab">
+        <div class="grid">
+          <p class="tag c-label"><span class="plate">02</span>How we build</p>
+          <ol class="principles c-main">
+            <li><b>01</b><h3>Measure. Never estimate.</h3><p>If a number appears on a screen of ours, an instrument put it there.</p></li>
+            <li><b>02</b><h3>Disappear into the gym.</h3><p>The best instrument is the one nobody has to think about. No wiring, no screens on the machine, nothing to learn.</p></li>
+            <li><b>03</b><h3>Privacy by physics.</h3><p>A line of light cannot recognise a face. We chose a sensor that cannot be misused over a policy that promises it will not be.</p></li>
+            <li><b>04</b><h3>Own every layer.</h3><p>Optics, boards, firmware, radio, cloud and apps, designed together and answerable to one team.</p></li>
+            <li><b>05</b><h3>Earn the floor.</h3><p>Every screen we make has to be worth the space it takes. We hold our product to the standard we give owners for their machines.</p></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="sheet first">
+        <div class="grid">
+          <p class="tag c-label"><span class="plate">03</span>What we build</p>
+          <h2 class="display c-main">The full stack. Every <em>plate</em> of it.</h2>
+          <ol class="plates c-main" id="plates">
+            <li tabindex="0"><b>Optics and sensing</b><span>Infrared time of flight fused with inertial sensing, tuned for steel, sweat and bad light.</span></li>
+            <li tabindex="0"><b>Electronics</b><span>Our own boards, designed for six weeks on a charge in a body the size of a matchbox.</span></li>
+            <li tabindex="0"><b>Firmware</b><span>Wakes on the first millimetre of movement. Sleeps the moment the stack is home.</span></li>
+            <li tabindex="0"><b>Network</b><span>Low-energy radio to a Pharos on the gym’s own connection. Nothing for staff to manage.</span></li>
+            <li tabindex="0"><b>Cloud</b><span>Every rep in the building, live, in under a second. Private by design: there is no camera to breach.</span></li>
+            <li tabindex="0"><b>Apps</b><span>The member app, Control for staff, and the floor display. One system, three views.</span></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="sheet">
+        <div class="grid">
+          <p class="tag c-label"><span class="plate">04</span>Where this goes</p>
+          <div class="road c-wide" id="road">
+            <ol>
+              <li><b>Now</b><h4>Every pin-loaded machine</h4><p>The machines that fill every gym on earth, made measurable in an afternoon.</p></li>
+              <li><b>2027</b><h4>The founding gyms</h4><p>A first group of gyms, installed by us and shaped with us.</p></li>
+              <li><b>Next</b><h4>Everything that moves</h4><p>Plate-loaded, cables and free weights. The whole floor on one line of sight.</p></li>
+              <li class="goal"><b>Then</b><h4>The gym that knows itself</h4><p>Floors that plan themselves, service that arrives before the fault, training that needs no logbook.</p></li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section class="sheet">
+        <div class="grid">
+          <p class="tag c-label"><span class="plate">05</span>Founders</p>
+          <ul class="founders c-main">
+            <li><i>M</i><h3>Mohammed <span>Ansari</span></h3><p>Founder</p></li>
+            <li><i>K</i><h3>Kavindu <span>Gamage</span></h3><p>Founder</p></li>
+            <li><i>R</i><h3>Ridvan <span>Yilmaz</span></h3><p>Founder</p></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="slab closing">
+        <div class="grid">
+          <p class="tag c-label"><span class="plate">06</span>Join us</p>
+          <h2 class="display c-main">We hire rarely, and <em>carefully.</em></h2>
+          <p class="lede c-main">If you build hardware, firmware or product at the highest level and want your work on every strength floor in the world, write to us.</p>
+          <p class="c-main"><a class="btn" href="/founding-gyms" data-link data-role="join">Write to us<i></i></a></p>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============================== INVESTORS ============================== -->
+    <div class="view" id="view-investors" hidden>
+      <section class="stage" data-pose="floor" data-scrim>
+        <div class="copy wide">
+          <p class="tag"><span class="plate">I</span>Investors</p>
+          <h1 class="h-page">The largest unmeasured room in fitness is about to be <em>measured.</em></h1>
+          <p class="lede">Cardio went digital twenty years ago. The strength floor, where members spend most of their time, still runs on a pin and a guess. SetQ is the instrument that changes that.</p>
+        </div>
+      </section>
+
+      <section class="sheet first">
+        <div class="grid">
+          <p class="tag c-label"><span class="plate">01</span>The room</p>
+          <ul class="figures c-wide">
+            <li><b>200,000<sup>+</sup></b><span>gyms and health clubs worldwide</span></li>
+            <li><b>184<small>million</small></b><span>people hold a membership</span></li>
+            <li><b><small class="pre">US$</small>96.7<small>billion</small></b><span>in industry revenue each year</span></li>
+          </ul>
+          <p class="statement c-main">Almost every one of those gyms has a floor of pin-loaded machines. Almost none of those machines are measured.</p>
+          <p class="source c-main">Industry figures for 2019, from the 2020 IHRSA Global Report.</p>
+        </div>
+      </section>
+
+      <section class="slab">
+        <div class="grid">
+          <p class="tag c-label"><span class="plate">02</span>Why now</p>
+          <div class="c-main cols3">
+            <div><span class="n">A</span><h4>The sensor became small</h4><p>Time-of-flight ranging moved from the laboratory into a part smaller than a grain of rice. An instrument can now be the size of a matchbox and run for weeks.</p></div>
+            <div><span class="n">B</span><h4>Members expect a record</h4><p>Runners and cyclists have had theirs for a decade. Lifters still write in notebooks, or not at all.</p></div>
+            <div><span class="n">C</span><h4>Owners need the floor to earn</h4><p>Floor space is the most expensive thing a gym owns. Nobody can say which machines pay for theirs.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sheet first">
+        <div class="grid">
+          <p class="tag c-label"><span class="plate">03</span>The model</p>
+          <h2 class="display c-main">A retrofit, sold by the <em>machine.</em></h2>
+          <ol class="model c-main">
+            <li><b>Install</b><h4>Hardware, once</h4><p>A Heron for each machine and a Pharos for the floor. No new equipment and no building work, so a gym can say yes in one meeting.</p></li>
+            <li><b>Run</b><h4>Software, every month</h4><p>The member app, Control and the data behind them, priced by the machine.</p></li>
+            <li><b>Grow</b><h4>More of the floor</h4><p>More machines, more sites, then more kinds of equipment on the same system.</p></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="sheet">
+        <div class="grid">
+          <p class="tag c-label"><span class="plate">04</span>Why it holds</p>
+          <dl class="parts c-main">
+            <div><dt>The fusion</dt><dd>Light and motion read together. Either one alone miscounts. Making them agree, on every make of machine, is the hard part, and it is ours.</dd></div>
+            <div><dt>The full stack</dt><dd>Optics, boards, firmware, radio, cloud and apps are designed as one product. A competitor has to match every layer, not one.</dd></div>
+            <div><dt>The installed floor</dt><dd>Each Heron makes the picture of a floor more complete, and each floor makes the system more useful to the next gym.</dd></div>
+            <div><dt>The absence of a camera</dt><dd>Gyms are changing rooms with equipment. A system that cannot record a person is one a gym can say yes to.</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="sheet">
+        <div class="grid">
+          <p class="tag c-label"><span class="plate">05</span>Where we are</p>
+          <ol class="progress c-main">
+            <li class="done"><b>Done</b><h4>The sensing works</h4><p>Light and motion, fused, reading real lifts on the bench.</p></li>
+            <li class="done"><b>Done</b><h4>Heron is designed</h4><p>The fifth generation of the board, in the body you see on this site.</p></li>
+            <li class="done"><b>Done</b><h4>The software exists</h4><p>The member app, Control and the floor display are built and running.</p></li>
+            <li><b>2027</b><h4>The founding gyms</h4><p>A first group of gyms, installed by us.</p></li>
+            <li><b>Next</b><h4>Everything that moves</h4><p>The rest of the strength floor, on the same system.</p></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="slab closing" id="brief">
+        <div class="grid">
+          <p class="tag c-label"><span class="plate">06</span>The brief</p>
+          <h2 class="display c-main">Ask for the investor <em>brief.</em></h2>
+          <form id="briefForm" class="c-main dark" action="mailto:founder@setq.com.au" method="post" enctype="text/plain" novalidate>
+            <label class="f"><span>Your name</span><input name="name" autocomplete="name" required /></label>
+            <label class="f"><span>Firm</span><input name="org" autocomplete="organization" required /></label>
+            <label class="f"><span>Email</span><input name="email" type="email" autocomplete="email" required /></label>
+            <button class="btn" type="submit"><span>Request the brief</span><i></i></button>
+            <p class="note" role="status"></p>
+            <p class="consent">This opens an email to us in your own mail app. We use what you send only to reply. See our <a href="/privacy" data-link>privacy policy</a>.</p>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============================== LEGAL: PRIVACY AND TERMS ============================== -->
+    <div class="view" id="view-legal" hidden>
+      <section class="sheet hero-sheet">
+        <div class="grid">
+          <p class="tag c-label"><span class="plate">L</span>Legal</p>
+          <h1 class="display xl c-wide">Privacy and terms, in <em>plain</em> words.</h1>
+          <p class="lede c-main">One page for everything we make: Heron on the machine, Pharos on the wall, Control at the desk, the display on the floor and the app in your pocket.</p>
+          <dl class="docmeta c-main">
+            <div><dt>Last updated</dt><dd>5 December 2026</dd></div>
+            <div><dt>Covers</dt><dd>The product, the app, this site</dd></div>
+            <div><dt>Governing law</dt><dd>Victoria, Australia</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="slab">
+        <div class="grid">
+          <p class="tag c-label"><span class="plate">00</span>The short version</p>
+          <h2 class="display c-main">Six things to know before the <em>detail.</em></h2>
+          <div class="cols3 six c-wide">
+            <div><span class="n">01</span><h4>We measure machines, not people.</h4><p>Heron reads how far a weight stack moves. It has no camera and no microphone, and it cannot know who is lifting.</p></div>
+            <div><span class="n">02</span><h4>Your training is yours.</h4><p>Your workouts, body details and food are visible to you alone. Your gym sees counts, never names.</p></div>
+            <div><span class="n">03</span><h4>Nothing is sold.</h4><p>We do not sell personal information and we do not use it for advertising.</p></div>
+            <div><span class="n">04</span><h4>You switch things on.</h4><p>Notifications, Health sharing, widgets and AI meal analysis stay off until you choose them.</p></div>
+            <div><span class="n">05</span><h4>Take it or delete it.</h4><p>Export everything you have logged, or delete your account, from the app at any time.</p></div>
+            <div><span class="n">06</span><h4>Australian law applies.</h4><p>We follow the Privacy Act 1988 and the Australian Privacy Principles. Your consumer rights stay intact.</p></div>
+          </div>
+          <p class="fine c-main">This summary is a guide. The full text below is what applies.</p>
+        </div>
+      </section>
+
+      <section class="sheet first">
+        <div class="grid">
+          <p class="tag c-label"><span class="plate">§</span>On this page</p>
+          <div class="toc c-main">
+            <nav aria-label="Privacy policy, contents">
+              <h3>Part one. <em>Privacy.</em></h3>
+              <div class="index">
+                <a href="#pv-01" data-jump="pv-01"><span>01</span>Who we are</a>
+                <a href="#pv-02" data-jump="pv-02"><span>02</span>In the gym: what Heron sees</a>
+                <a href="#pv-03" data-jump="pv-03"><span>03</span>In the app: what you give us</a>
+                <a href="#pv-04" data-jump="pv-04"><span>04</span>At the desk: Control</a>
+                <a href="#pv-05" data-jump="pv-05"><span>05</span>On this website</a>
+                <a href="#pv-06" data-jump="pv-06"><span>06</span>How we use information</a>
+                <a href="#pv-07" data-jump="pv-07"><span>07</span>What your gym can see</a>
+                <a href="#pv-08" data-jump="pv-08"><span>08</span>Who helps us, and where</a>
+                <a href="#pv-09" data-jump="pv-09"><span>09</span>AI meal analysis</a>
+                <a href="#pv-10" data-jump="pv-10"><span>10</span>Apple Health and Health Connect</a>
+                <a href="#pv-11" data-jump="pv-11"><span>11</span>How long we keep it</a>
+                <a href="#pv-12" data-jump="pv-12"><span>12</span>How we protect it</a>
+                <a href="#pv-13" data-jump="pv-13"><span>13</span>Your choices and rights</a>
+                <a href="#delete" data-jump="delete"><span>14</span>Deleting your account</a>
+                <a href="#pv-15" data-jump="pv-15"><span>15</span>Younger members</a>
+                <a href="#pv-16" data-jump="pv-16"><span>16</span>Changes and contact</a>
+              </div>
+            </nav>
+            <nav aria-label="Terms, contents">
+              <h3>Part two. <em>Terms.</em></h3>
+              <div class="index">
+                <a href="#tm-01" data-jump="tm-01"><span>01</span>The agreement</a>
+                <a href="#tm-02" data-jump="tm-02"><span>02</span>Your account</a>
+                <a href="#tm-03" data-jump="tm-03"><span>03</span>Fair use</a>
+                <a href="#tm-04" data-jump="tm-04"><span>04</span>Training, health and safety</a>
+                <a href="#tm-05" data-jump="tm-05"><span>05</span>Yours and ours</a>
+                <a href="#tm-06" data-jump="tm-06"><span>06</span>For gyms: the service</a>
+                <a href="#tm-07" data-jump="tm-07"><span>07</span>For gyms: your part</a>
+                <a href="#tm-08" data-jump="tm-08"><span>08</span>For gyms: data</a>
+                <a href="#tm-09" data-jump="tm-09"><span>09</span>Changes and availability</a>
+                <a href="#tm-10" data-jump="tm-10"><span>10</span>App stores</a>
+                <a href="#tm-11" data-jump="tm-11"><span>11</span>Your rights, our liability</a>
+                <a href="#tm-12" data-jump="tm-12"><span>12</span>Ending</a>
+                <a href="#tm-13" data-jump="tm-13"><span>13</span>The law and contact</a>
+              </div>
+            </nav>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- part one: privacy ---------- -->
+      <section class="sheet doc">
+        <div class="grid part" id="privacy">
+          <p class="tag c-label"><span class="plate">I</span>Part one</p>
+          <h2 class="display c-main">How we handle <em>information.</em></h2>
+          <p class="lede c-main">What SetQ collects, why, who can see it, where it goes and how to take it back.</p>
+        </div>
+
+        <article class="grid clause" id="pv-01">
+          <p class="tag c-label"><span class="plate">01</span>Who we are</p>
+          <div class="c-main doc-body">
+            <h3>Who we are and what this covers</h3>
+            <p class="lead">SetQ builds a measurement system for gym machines. We are based in Melbourne, Australia.</p>
+            <p>In this policy, <strong>SetQ</strong>, <strong>we</strong> and <strong>us</strong> mean the company that designs and operates SetQ. The policy covers three things.</p>
+            <ul>
+              <li><strong>The product a gym installs.</strong> The Heron sensor on each machine, the Pharos gateway, Control for staff and the floor display.</li>
+              <li><strong>The SetQ app.</strong> The member app on iPhone, Android and the web.</li>
+              <li><strong>This website.</strong> Including the forms on it.</li>
+            </ul>
+            <p>We handle personal information under the Privacy Act 1988 (Cth) and the Australian Privacy Principles. Your gym is a separate organisation. It has its own privacy policy for what it collects itself, such as your membership details. This policy covers only what SetQ handles.</p>
+          </div>
+        </article>
+
+        <article class="grid clause" id="pv-02">
+          <p class="tag c-label"><span class="plate">02</span>In the gym</p>
+          <div class="c-main doc-body">
+            <h3>In the gym: what Heron can and cannot see</h3>
+            <p class="lead">Heron measures a machine. It cannot see a person.</p>
+            <p>Heron sits above the weight stack. It measures the distance to the top plate with infrared light and senses motion with an accelerometer. From that we work out sets, repetitions, range of movement and how long a machine is in use.</p>
+            <ul>
+              <li><strong>No camera and no microphone.</strong> Heron cannot capture a face, a voice or a body, and it has no way of knowing who is on the machine.</li>
+              <li><strong>Pharos only carries readings.</strong> It relays Heron’s measurements to our cloud over the gym’s internet connection, and nothing else.</li>
+              <li><strong>The floor display shows machines.</strong> It shows which machines are in use. It shows no names and no faces.</li>
+            </ul>
+            <p>On its own, this machine data is not about anyone. It becomes connected to you only when you choose, by tapping or scanning the SetQ tag on a machine. Without an account, that link lasts for the session, two hours at most, and our record of it is deleted after 90 days. With an account, a set that Heron measured joins your history only when you confirm it.</p>
+          </div>
+        </article>
+
+        <article class="grid clause" id="pv-03">
+          <p class="tag c-label"><span class="plate">03</span>In the app</p>
+          <div class="c-main doc-body">
+            <h3>In the app: what you give us</h3>
+            <p class="lead">The app keeps your training, and only what you choose to add to it.</p>
+            <table class="spec t3">
+              <thead><tr><th scope="col">Information</th><th scope="col">What it includes</th><th scope="col">Why we need it</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Account</th><td>Your email address, and your Apple or Google identity if you sign in with one.</td><td>To create your account and sign you in.</td></tr>
+                <tr><th scope="row">Your gym</th><td>The gym you have linked to, and when.</td><td>To show you your gym’s floor.</td></tr>
+                <tr><th scope="row">About you</th><td>Date of birth. Optionally height, weight, sex, units and goal.</td><td>To apply your gym’s age rules and to set nutrition targets.</td></tr>
+                <tr><th scope="row">Workouts</th><td>Exercises, sets, repetitions, the load you enter, routines, and the movement trace of sets you confirm.</td><td>To keep your training history.</td></tr>
+                <tr><th scope="row">Food and body</th><td>The meals, targets, water, fasting times and body measurements you choose to log.</td><td>To show your nutrition and your progress.</td></tr>
+                <tr><th scope="row">Photos</th><td>Meal and label photos you take for analysis. Progress photos.</td><td>Meal photos are cleaned of location and other hidden details before analysis. Progress photos stay on your phone and are never uploaded.</td></tr>
+                <tr><th scope="row">Notifications</th><td>Your device’s notification token, your quiet time choice and the machines you ask to hear about.</td><td>To send the alerts you choose.</td></tr>
+                <tr><th scope="row">Problem reports</th><td>The machine, a category and your note.</td><td>To tell the gym team that something needs attention. A report carries no name and no account.</td></tr>
+                <tr><th scope="row">Technical</th><td>Network address, app version and device type.</td><td>To run and protect the service. Tokens, passwords and codes are removed before anything is logged.</td></tr>
+              </tbody>
+            </table>
+            <p>The app does not ask for your location or your contacts, and it is not designed to track you across other apps or websites.</p>
+          </div>
+        </article>
+
+        <article class="grid clause" id="pv-04">
+          <p class="tag c-label"><span class="plate">04</span>At the desk</p>
+          <div class="c-main doc-body">
+            <h3>At the desk: Control</h3>
+            <p class="lead">Control shows staff how the floor is doing. It never shows them who you are.</p>
+            <p>For owners and staff who sign in to Control, we hold three things.</p>
+            <ul>
+              <li><strong>Staff accounts.</strong> Email address, role and the gym the account belongs to.</li>
+              <li><strong>Alerts.</strong> Notification preferences, which alerts were acknowledged, and a record of the alert emails we sent.</li>
+              <li><strong>An audit log.</strong> Who changed what in Control, and when. We keep it for two years.</li>
+            </ul>
+            <p>Control shows machine use, sensor health and counts of app use. It never shows a member’s name, email address, workouts, loads, food, body details or photos.</p>
+          </div>
+        </article>
+
+        <article class="grid clause" id="pv-05">
+          <p class="tag c-label"><span class="plate">05</span>This site</p>
+          <div class="c-main doc-body">
+            <h3>On this website</h3>
+            <p class="lead">This site collects only what you type into it.</p>
+            <ul>
+              <li><strong>Enquiries.</strong> When you apply for a founding place, ask for the investor brief or write to us, the form prepares an email in your own mail app. When you send it we receive your name, your email address, your gym or firm and anything else you tell us. We use it to reply and to assess your request. We do not add you to a mailing list unless you ask.</li>
+              <li><strong>Counting visits.</strong> We use Cloudflare Web Analytics to count visits to this site. It sets no cookies and does not follow you to other sites.</li>
+              <li><strong>No advertising trackers.</strong> This site sets no advertising cookies and carries no advertising trackers.</li>
+              <li><strong>Delivery.</strong> Our hosting provider receives your network address and browser details in order to deliver the pages. The site loads its typefaces from Google Fonts, which receives your network address for the same reason.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="grid clause" id="pv-06">
+          <p class="tag c-label"><span class="plate">06</span>How we use it</p>
+          <div class="c-main doc-body">
+            <h3>How we use information</h3>
+            <p class="lead">We use information to run SetQ for you, and for nothing else.</p>
+            <ul>
+              <li>To give you the service: your history, your gym’s floor and the alerts you ask for.</li>
+              <li>To keep your records the same on each of your devices.</li>
+              <li>To apply your gym’s age rules.</li>
+              <li>To answer you when you write to us.</li>
+              <li>To keep SetQ secure, and to find faults and fix them.</li>
+              <li>To improve the product, using information that has been combined so that it identifies no one.</li>
+              <li>To meet our legal obligations.</li>
+            </ul>
+            <p>We do not sell personal information. We do not use it for advertising. We do not send promotional notifications. We do not build a profile of you for anyone else.</p>
+          </div>
+        </article>
+
+        <article class="grid clause" id="pv-07">
+          <p class="tag c-label"><span class="plate">07</span>What your gym sees</p>
+          <div class="c-main doc-body">
+            <h3>What your gym can see</h3>
+            <p class="lead">Your gym sees counts. Never names.</p>
+            <table class="spec">
+              <tbody>
+                <tr><th scope="row">Your gym can see</th><td>Which machines are in use, and for how long. When the floor is busy. How many members use the app and have linked to the gym.</td></tr>
+                <tr><th scope="row">Your gym cannot see</th><td>Who used a machine. Your name or email address. Your workouts, loads, food, body details or photos.</td></tr>
+              </tbody>
+            </table>
+            <p>You can check this at any time in the app, under Profile, then <strong>What your gym can see</strong>.</p>
+            <p>Two things can be seen by people near you. A problem report goes to the gym team with the note you write, so leave personal details out of it. Alerts, live activities and widgets that you switch on can appear on your lock screen or home screen, where anyone looking at your phone may read them.</p>
+          </div>
+        </article>
+
+        <article class="grid clause" id="pv-08">
+          <p class="tag c-label"><span class="plate">08</span>Who helps us</p>
+          <div class="c-main doc-body">
+            <h3>Who helps us run SetQ, and where</h3>
+            <p class="lead">A small number of providers help us run SetQ. Each receives only what its job needs.</p>
+            <table class="spec t3">
+              <thead><tr><th scope="col">Provider</th><th scope="col">What it does for us</th><th scope="col">What it receives</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Supabase</th><td>Database and sign in.</td><td>Accounts, member records, staff accounts and machine data. Our primary database is in Sydney, Australia.</td></tr>
+                <tr><th scope="row">Apple</th><td>Sign in with Apple, and notification delivery on iPhone.</td><td>Your sign in identity. Your device’s notification token and the text of each alert.</td></tr>
+                <tr><th scope="row">Google</th><td>Google sign in, and notification delivery on Android.</td><td>Your sign in identity. Your device’s notification token and the text of each alert.</td></tr>
+                <tr><th scope="row">Resend</th><td>Email delivery.</td><td>Your email address and the message: sign in codes for members, alerts for staff.</td></tr>
+                <tr><th scope="row">Cloudflare</th><td>Delivers our web pages.</td><td>The network address and browser details of each request.</td></tr>
+                <tr><th scope="row">Expo</th><td>App updates.</td><td>App version, an installation identifier and your network address.</td></tr>
+                <tr><th scope="row">OpenRouter, Inceptron and Near AI</th><td>AI meal analysis, only if you switch it on.</td><td>The photo, description or label you submit for analysis.</td></tr>
+              </tbody>
+            </table>
+            <p>Our primary database is in Sydney. Some of these providers process information outside Australia, including in the United States. We take reasonable steps to make sure they handle it in line with the Australian Privacy Principles.</p>
+            <p>We also disclose information when the law requires it, or when it is needed to protect someone’s safety. If SetQ is ever reorganised or sold, your information moves to the new owner under the commitments in this policy.</p>
+          </div>
+        </article>
+
+        <article class="grid clause" id="pv-09">
+          <p class="tag c-label"><span class="plate">09</span>AI meals</p>
+          <div class="c-main doc-body">
+            <h3>AI meal analysis is your choice</h3>
+            <p class="lead">AI is off until you agree to it, and everything else works without it.</p>
+            <p>If you agree on the consent screen, the photo, description, label or recipe you select is sent from our servers in Australia to OpenRouter, which passes it to an AI host running the GLM model from Z.ai: Inceptron first, with Near AI only as a fallback. They process it outside Australia to estimate what is in the meal.</p>
+            <ul>
+              <li><strong>Photos are cleaned first.</strong> Location and other hidden details are removed before a photo is sent. The original is deleted from the app once the analysis is done.</li>
+              <li><strong>We ask for no retention.</strong> Requests are sent with settings that tell providers not to keep them or train on them. Providers may still screen content for illegal material and keep what they flag, so we do not promise that nothing is ever retained.</li>
+              <li><strong>You can withdraw.</strong> Turn AI off in settings at any time. Barcode, search, saved meals and manual logging all work without it.</li>
+              <li><strong>Adults only.</strong> AI meal analysis is not available to members under 18.</li>
+            </ul>
+            <p>AI results are estimates. They are not a measurement, a diagnosis or dietary advice.</p>
+          </div>
+        </article>
+
+        <article class="grid clause" id="pv-10">
+          <p class="tag c-label"><span class="plate">10</span>Health apps</p>
+          <div class="c-main doc-body">
+            <h3>Apple Health and Health Connect</h3>
+            <p class="lead">Health sharing is optional, and each permission is separate.</p>
+            <ul>
+              <li><strong>What we write.</strong> If you allow it, SetQ writes a finished workout as a strength session with its start and end time. It never writes the loads you lifted. You can separately allow it to write nutrition and water.</li>
+              <li><strong>What we read.</strong> If you allow it, SetQ reads your weight. It does not read your workouts from other apps.</li>
+              <li><strong>What we never do.</strong> We do not use Health information for advertising, and we do not share it with anyone.</li>
+            </ul>
+            <p>Turning sharing off stops future entries. Earlier entries stay in Health until you remove them. When you delete your account, the app offers to remove the entries SetQ wrote from that device. Entries made by other apps are never touched.</p>
+          </div>
+        </article>
+
+        <article class="grid clause" id="pv-11">
+          <p class="tag c-label"><span class="plate">11</span>Retention</p>
+          <div class="c-main doc-body">
+            <h3>How long we keep it</h3>
+            <p class="lead">We keep information only while it is needed, then delete it.</p>
+            <table class="spec">
+              <tbody>
+                <tr><th scope="row">Your account and records</th><td>Your profile, workouts, food and body records are kept until you delete your account.</td></tr>
+                <tr><th scope="row">A session without an account</th><td>Live for up to 2 hours. Our record of the link is deleted after 90 days.</td></tr>
+                <tr><th scope="row">App notifications</th><td>Until you turn alerts off or delete your account, or after 30 days without use. A request to be told when a machine is free lasts 30 minutes.</td></tr>
+                <tr><th scope="row">Web notifications</th><td>90 days after they were last used.</td></tr>
+                <tr><th scope="row">Problem reports</th><td>365 days after they are resolved.</td></tr>
+                <tr><th scope="row">Staff audit log</th><td>2 years.</td></tr>
+                <tr><th scope="row">Sensor connection statistics</th><td>30 days.</td></tr>
+                <tr><th scope="row">Machine movement data</th><td>For as long as the gym is a customer. It identifies no one.</td></tr>
+                <tr><th scope="row">Website enquiries</th><td>Up to 2 years after our last contact.</td></tr>
+                <tr><th scope="row">After you delete your account</th><td>A marker holding your user number and the time of deletion is kept for 2 days so that old sign ins are refused, then removed. Sync receipts are removed within 30 days.</td></tr>
+              </tbody>
+            </table>
+            <p>Some copies are outside our reach: backups made by your phone, exports you have saved or shared, and entries in Apple Health or Health Connect. Deleting your account cannot recall those. You manage them on your device.</p>
+          </div>
+        </article>
+
+        <article class="grid clause" id="pv-12">
+          <p class="tag c-label"><span class="plate">12</span>Security</p>
+          <div class="c-main doc-body">
+            <h3>How we protect it</h3>
+            <p class="lead">We design SetQ so that there is less to protect in the first place.</p>
+            <ul>
+              <li><strong>Encrypted in transit.</strong> Information travels over encrypted connections between your device and our servers, and between our servers and our database.</li>
+              <li><strong>Secrets stay secret.</strong> Sign in tokens are held in your device’s secure storage. Tokens, passwords and codes are removed from our logs before anything is written.</li>
+              <li><strong>Limited access.</strong> Access to our systems is restricted to the people who need it, and staff actions in Control are recorded.</li>
+              <li><strong>Clean uploads.</strong> Location and other hidden details are removed from images before they are stored.</li>
+            </ul>
+            <p>No system is perfectly secure. If a breach is likely to cause serious harm, we will tell you and the Office of the Australian Information Commissioner, as the law requires.</p>
+          </div>
+        </article>
+
+        <article class="grid clause" id="pv-13">
+          <p class="tag c-label"><span class="plate">13</span>Your choices</p>
+          <div class="c-main doc-body">
+            <h3>Your choices and your rights</h3>
+            <p class="lead">Your information is yours to see, correct, take away and delete.</p>
+            <ul>
+              <li><strong>See and correct.</strong> Most of what we hold is visible and editable in the app. Your date of birth can be corrected in the app for 24 hours after you first enter it. After that, write to us.</li>
+              <li><strong>Export.</strong> In the app, go to Profile, then Account, then <strong>Export my data</strong>. You receive a single file with your records.</li>
+              <li><strong>Switch things off.</strong> Notifications, Health sharing, widgets and AI can each be turned off on their own, at any time.</li>
+              <li><strong>Stay anonymous.</strong> You can open your gym’s floor from a machine tag without creating an account.</li>
+              <li><strong>Ask us.</strong> You can ask for a copy of the personal information we hold about you, or ask us to correct it, by writing to <a href="mailto:support@setq.com.au">support@setq.com.au</a>. We answer within 30 days.</li>
+            </ul>
+            <p>If you think we have mishandled your information, tell us first at <a href="mailto:support@setq.com.au">support@setq.com.au</a> and we will respond within 30 days. If you are not satisfied with our answer, you can complain to the Office of the Australian Information Commissioner at oaic.gov.au.</p>
+          </div>
+        </article>
+
+        <article class="grid clause" id="delete">
+          <p class="tag c-label"><span class="plate">14</span>Deletion</p>
+          <div class="c-main doc-body">
+            <h3>Deleting your account</h3>
+            <p class="lead">You can delete your account yourself, in three taps.</p>
+            <ol class="steps">
+              <li><b>01</b>Open Profile.</li>
+              <li><b>02</b>Choose Account.</li>
+              <li><b>03</b>Tap Delete account and confirm.</li>
+            </ol>
+            <p>Without the app, email <a href="mailto:support@setq.com.au">support@setq.com.au</a> from the address on your account and ask us to delete it.</p>
+            <table class="spec">
+              <tbody>
+                <tr><th scope="row">What deletion removes</th><td>Your member account, your gym link and all of your records: workouts, food and body details, settings and notification registrations.</td></tr>
+                <tr><th scope="row">What stays</th><td>If you also use SetQ as staff, your staff sign in and access stay active. Machine usage stays, because it was never linked to you. A security marker is kept for 2 days, then removed.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="grid clause" id="pv-15">
+          <p class="tag c-label"><span class="plate">15</span>Younger members</p>
+          <div class="c-main doc-body">
+            <h3>Younger members</h3>
+            <p class="lead">The app is open to any age your gym allows, with extra care for younger members.</p>
+            <p>We ask for your date of birth once, so that the right rules apply.</p>
+            <ul>
+              <li><strong>Under 18.</strong> No weight loss goals or calorie deficits, no fasting timer, no AI meal analysis, and the most private settings by default.</li>
+              <li><strong>Under 15.</strong> A parent or guardian must agree before the account can log health information.</li>
+            </ul>
+            <p>A parent or guardian can ask us to show, correct or delete a child’s account by writing to <a href="mailto:support@setq.com.au">support@setq.com.au</a>.</p>
+          </div>
+        </article>
+
+        <article class="grid clause" id="pv-16">
+          <p class="tag c-label"><span class="plate">16</span>Changes</p>
+          <div class="c-main doc-body">
+            <h3>Changes to this policy, and how to reach us</h3>
+            <p class="lead">When this policy changes, we will say so before it takes effect.</p>
+            <p>We will post the new version on this page and change the date at the top. If a change is significant, we will also tell you in the app or by email before it applies.</p>
+            <p>Questions and requests go to <a href="mailto:support@setq.com.au">support@setq.com.au</a>. SetQ, Melbourne, Victoria, Australia.</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- ---------- part two: terms ---------- -->
+      <section class="sheet doc">
+        <div class="grid part" id="terms">
+          <p class="tag c-label"><span class="plate">II</span>Part two</p>
+          <h2 class="display c-main">The terms of <em>use.</em></h2>
+          <p class="lede c-main">The agreement between you and SetQ when you use the app, this website or the product in a gym.</p>
+        </div>
+
+        <article class="grid clause" id="tm-01">
+          <p class="tag c-label"><span class="plate">01</span>The agreement</p>
+          <div class="c-main doc-body">
+            <h3>The agreement</h3>
+            <p class="lead">These terms are the agreement between you and SetQ.</p>
+            <p>By creating an account, using the app, using Control or using this website, you agree to these terms and to the privacy policy above. If you do not agree, please do not use SetQ.</p>
+            <ul>
+              <li><strong>Members.</strong> Sections 02 to 05 and 09 to 13 apply to you.</li>
+              <li><strong>Gyms.</strong> Every section applies to you. Your order, meaning the written agreement you sign with us, sits on top of these terms. Where the two differ, your order decides.</li>
+            </ul>
+            <p>If you accept these terms for a business, you confirm that you are allowed to bind it.</p>
+          </div>
+        </article>
+
+        <article class="grid clause" id="tm-02">
+          <p class="tag c-label"><span class="plate">02</span>Your account</p>
+          <div class="c-main doc-body">
+            <h3>Your account</h3>
+            <p class="lead">Your account is yours alone. Keep it safe.</p>
+            <ul>
+              <li><strong>Who can join.</strong> You can use the app at any age your gym allows. If you are under 18, read these terms with a parent or guardian. If you are under 15, a parent or guardian must agree before you log health information.</li>
+              <li><strong>True details.</strong> Give your real date of birth. The age rules depend on it.</li>
+              <li><strong>One person, one account.</strong> Do not share your sign in. You are responsible for what happens in your account. Tell us at once if you think someone else has access.</li>
+              <li><strong>Linking a gym.</strong> You link to a gym by tapping a SetQ tag or scanning the code at reception. Your gym decides who can link, and it can end a link.</li>
+              <li><strong>When a link ends.</strong> You keep your account and your history. You can keep logging for 14 days. After that your records can be read and exported but not added to, until you link to a gym again.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="grid clause" id="tm-03">
+          <p class="tag c-label"><span class="plate">03</span>Fair use</p>
+          <div class="c-main doc-body">
+            <h3>Fair use</h3>
+            <p class="lead">Use SetQ as it was built to be used.</p>
+            <p>You agree that you will not do any of the following.</p>
+            <ul>
+              <li>Move, cover, open, damage or remove a Heron, a Pharos or a SetQ tag.</li>
+              <li>Try to work out who used a machine from SetQ’s data.</li>
+              <li>Copy a tag or share an access code to get into a gym’s app without the gym’s permission.</li>
+              <li>Interfere with the service, probe it for weaknesses, collect data from it by automated means or reverse engineer it, except where the law says you may.</li>
+              <li>Put anything unlawful, harmful or belonging to someone else into SetQ, including another person’s personal information.</li>
+              <li>Use SetQ to break the law or your gym’s rules.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="grid clause" id="tm-04">
+          <p class="tag c-label"><span class="plate">04</span>Training and health</p>
+          <div class="c-main doc-body">
+            <h3>Training, health and safety</h3>
+            <p class="lead">SetQ measures and records. It does not coach, diagnose or prescribe.</p>
+            <ul>
+              <li><strong>Not medical advice.</strong> SetQ is not a medical device. Nothing in it is medical, dietary or training advice. Speak to a doctor before you start training if you have a health condition or any doubt.</li>
+              <li><strong>Train within your ability.</strong> Strength training carries risk. Use each machine as its maker and your gym instruct, choose loads you can control, and stop if you feel pain, dizziness or shortness of breath.</li>
+              <li><strong>Load is what you enter.</strong> Heron measures movement. It does not weigh the stack. The load in your history is the number you typed.</li>
+              <li><strong>Readings can be missed.</strong> A flat battery or a lost connection can interrupt a reading. Trust your own judgement over the app.</li>
+              <li><strong>Availability is live, not reserved.</strong> A machine shown as free may be taken by the time you reach it.</li>
+              <li><strong>Estimates are estimates.</strong> Nutrition targets and AI meal results are approximate. Check them before you log them.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="grid clause" id="tm-05">
+          <p class="tag c-label"><span class="plate">05</span>Yours and ours</p>
+          <div class="c-main doc-body">
+            <h3>What is yours and what is ours</h3>
+            <p class="lead">Your records belong to you. SetQ belongs to us.</p>
+            <ul>
+              <li><strong>Ours.</strong> The app, Control, this website, the firmware and software, the designs of Heron, Meridian and Pharos, and the SetQ name and marks. We give you a personal licence to use the app for your own training. You cannot transfer it, and it ends when your account does.</li>
+              <li><strong>Yours.</strong> Everything you log. You give us permission to store and process it only to provide SetQ to you, as the privacy policy describes.</li>
+              <li><strong>Feedback.</strong> If you send us an idea, we may use it freely and without payment.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="grid clause" id="tm-06">
+          <p class="tag c-label"><span class="plate">06</span>Gyms: the service</p>
+          <div class="c-main doc-body">
+            <h3>For gyms: the service</h3>
+            <p class="lead">We supply the whole system and keep it working.</p>
+            <ul>
+              <li><strong>What you receive.</strong> Heron sensors, Pharos gateways, Control, the floor display and the member app for your site, in the quantities set out in your order.</li>
+              <li><strong>Installation.</strong> We install the system or guide your team through it, and we check every machine before it goes live.</li>
+              <li><strong>Hardware.</strong> Hardware is supplied as part of your subscription and remains the property of SetQ unless your order says otherwise. We repair or replace faulty hardware at our cost. Damage caused by misuse is charged at cost.</li>
+              <li><strong>Fees.</strong> Fees are set out in your order, in Australian dollars, and exclude GST unless stated.</li>
+              <li><strong>At the end.</strong> When the subscription ends, return the hardware in reasonable condition or allow us to collect it.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="grid clause" id="tm-07">
+          <p class="tag c-label"><span class="plate">07</span>Gyms: your part</p>
+          <div class="c-main doc-body">
+            <h3>For gyms: your part</h3>
+            <p class="lead">A few things only you can do.</p>
+            <ul>
+              <li><strong>Power and connection.</strong> Provide power for each Pharos and a working internet connection, and charge each Heron when Control asks.</li>
+              <li><strong>Staff access.</strong> Give Control access only to people who need it, and remove it when they leave. You are responsible for what your staff do in Control.</li>
+              <li><strong>Tell your members.</strong> Keep the SetQ notice on each machine tag and beside each floor display, and mention SetQ in your own privacy policy.</li>
+              <li><strong>Keep it anonymous.</strong> Do not try to work out who used a machine by combining SetQ’s data with cameras, door records or anything else.</li>
+              <li><strong>Messages.</strong> You are responsible for the alerts you send through SetQ. They must not be advertising.</li>
+              <li><strong>Equipment safety.</strong> SetQ does not inspect or certify your equipment. Maintenance remains yours. A health alert in Control is a prompt to look, not a substitute for looking.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="grid clause" id="tm-08">
+          <p class="tag c-label"><span class="plate">08</span>Gyms: data</p>
+          <div class="c-main doc-body">
+            <h3>For gyms: data</h3>
+            <p class="lead">Your floor’s data is yours to use. Your members’ data is theirs.</p>
+            <ul>
+              <li><strong>Machine data.</strong> You may use the machine data from your floor to run your gym. We use it to operate and improve SetQ and, combined with other gyms so that yours cannot be identified, for research and benchmarks.</li>
+              <li><strong>Member data.</strong> Members’ personal records belong to them. We do not give them to gyms, and you agree not to ask members to hand over their accounts.</li>
+              <li><strong>Confidentiality.</strong> Each of us keeps the other’s confidential information confidential, and uses it only for this agreement.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="grid clause" id="tm-09">
+          <p class="tag c-label"><span class="plate">09</span>Availability</p>
+          <div class="c-main doc-body">
+            <h3>Changes and availability</h3>
+            <p class="lead">We improve SetQ constantly, and we cannot promise that it never stops.</p>
+            <ul>
+              <li><strong>Availability.</strong> We work to keep SetQ running at all times. We cannot promise that it will never be interrupted by maintenance, network failures or things outside our control.</li>
+              <li><strong>Updates.</strong> The app, the firmware and Control are updated regularly, sometimes automatically. Features may be added, changed or retired. We give reasonable notice before removing something you rely on.</li>
+              <li><strong>Early features.</strong> Anything marked as early or beta is offered as it is, and may change or be withdrawn.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="grid clause" id="tm-10">
+          <p class="tag c-label"><span class="plate">10</span>App stores</p>
+          <div class="c-main doc-body">
+            <h3>App stores and other services</h3>
+            <p class="lead">Apple and Google deliver the app. The agreement is with us.</p>
+            <p>These terms are between you and SetQ, not Apple or Google. They are not responsible for the app, its content, its support or any claim about it. Their own store terms also apply to your download. Apple and its subsidiaries may enforce these terms against you as they relate to the app on Apple devices.</p>
+            <p>Sign in with Apple, Google sign in, Apple Health and Health Connect are provided by Apple and Google under their own terms.</p>
+          </div>
+        </article>
+
+        <article class="grid clause" id="tm-11">
+          <p class="tag c-label"><span class="plate">11</span>Rights and liability</p>
+          <div class="c-main doc-body">
+            <h3>Your rights and our liability</h3>
+            <p class="lead">Nothing here takes away rights the law gives you.</p>
+            <p>Our goods and services come with guarantees that cannot be excluded under the Australian Consumer Law. Nothing in these terms excludes, restricts or changes any right or remedy you have under that law, or under any other law that cannot be excluded.</p>
+            <p>Subject to that, the following applies.</p>
+            <ul>
+              <li>SetQ is provided without any other warranty.</li>
+              <li>We are not liable for indirect loss, lost profit, lost business or lost data beyond restoring what we hold.</li>
+              <li>Where the law lets us limit our liability for failing to meet a guarantee, it is limited to supplying the goods or services again, or paying the cost of doing so.</li>
+              <li>For gyms, our total liability in any 12 months is limited to the fees you paid for that period.</li>
+            </ul>
+            <p>None of these limits applies to death or personal injury caused by our negligence, or to fraud. Each party’s liability is reduced to the extent that the other contributed to the loss.</p>
+          </div>
+        </article>
+
+        <article class="grid clause" id="tm-12">
+          <p class="tag c-label"><span class="plate">12</span>Ending</p>
+          <div class="c-main doc-body">
+            <h3>Ending</h3>
+            <p class="lead">You can leave at any time. We can end things only for good reason.</p>
+            <ul>
+              <li><strong>You.</strong> Delete your account in the app whenever you wish. The privacy policy explains what is removed.</li>
+              <li><strong>Us.</strong> We may suspend or close an account that breaks these terms, puts other people at risk or that the law requires us to close. Where we can, we will tell you why and let you export your records first.</li>
+              <li><strong>Gyms.</strong> Your order sets the term and the notice period. Either of us may end the agreement if the other commits a serious breach and does not fix it within 30 days of being asked.</li>
+              <li><strong>What continues.</strong> The sections on ownership, liability and governing law continue after the agreement ends.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="grid clause" id="tm-13">
+          <p class="tag c-label"><span class="plate">13</span>The law</p>
+          <div class="c-main doc-body">
+            <h3>The law, changes and contact</h3>
+            <p class="lead">Victorian law governs these terms.</p>
+            <ul>
+              <li><strong>Governing law.</strong> These terms are governed by the law of Victoria, Australia, and the courts of Victoria hear any dispute. If you are a consumer elsewhere, you keep any protection your local law says cannot be taken away.</li>
+              <li><strong>Changes.</strong> We will post new terms on this page with a new date. For a significant change we give at least 30 days of notice in the app or by email. If you keep using SetQ after that, you accept the change. If you do not accept it, you can close your account.</li>
+              <li><strong>The rest.</strong> If part of these terms cannot be enforced, the rest still applies. If we do not enforce a right straight away, we have not given it up. You cannot transfer your account. We may transfer this agreement to a successor that takes on our obligations.</li>
+            </ul>
+            <p>Questions about these terms go to <a href="mailto:support@setq.com.au">support@setq.com.au</a>.</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="slab closing">
+        <div class="grid">
+          <p class="tag c-label"><span class="plate">Q</span>Questions</p>
+          <h2 class="display c-main">Ask, and a person will <em>answer.</em></h2>
+          <p class="lede c-main">Write to us about anything on this page. We reply within 30 days, and usually much sooner.</p>
+          <p class="c-main cta"><a class="btn" href="mailto:support@setq.com.au"><span>support@setq.com.au</span><i></i></a></p>
+        </div>
+      </section>
+    </div>
+
+    <footer class="foot">
+      <div class="grid">
+        <p class="mark c-wide">SetQ</p>
+        <nav aria-label="Footer">
+          <div><h5>Product</h5><a href="/product" data-link>Heron</a><a href="/product" data-link>Meridian</a><a href="/product" data-link>Pharos</a><a href="/product" data-link>The app</a><a href="/product" data-link>Control</a></div>
+          <div><h5>Company</h5><a href="/company" data-link>A letter</a><a href="/company" data-link>How we build</a><a href="/company" data-link>Join us</a></div>
+          <div><h5>Investors</h5><a href="/investors" data-link>The room</a><a href="/investors" data-link>The model</a><a href="/investors" data-link>The brief</a></div>
+          <div><h5>Start</h5><a href="/founding-gyms" data-link>Founding gyms</a><a href="/" data-link>The film</a></div>
+        </nav>
+        <p class="legal c-wide"><span>© 2026 SetQ</span><span class="lk"><a href="/privacy" data-link>Privacy</a><a href="/terms" data-link>Terms</a></span><span>Designed in Australia. Built for every gym.</span><span>Every rep, seen.</span></p>
+      </div>
+    </footer>
+
+    <div id="tip" aria-hidden="true"></div>
+    <script type="module" src="/src/main.js"></script>
   </body>
 </html>
