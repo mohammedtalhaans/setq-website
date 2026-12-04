@@ -355,6 +355,7 @@ table.spec tr:last-child th, table.spec tr:last-child td { border-bottom: 1px so
 .docmeta dd { margin-top: 7px; font-size: clamp(16px, 1.2vw, 19px); letter-spacing: -0.01em; }
 .cols3.six { row-gap: var(--s8); }
 .fine { font-size: 14.5px; color: var(--fg3); }
+table.spec:has(+ .specnote) { margin-bottom: var(--s6); }
 .toc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s8) calc(var(--g) * 2.5); }
 .toc h3 { font-size: clamp(27px, 2.8vw, 48px); letter-spacing: -0.038em; line-height: 1.03; }
 .toc .index { margin-top: clamp(18px, 2.2vw, 30px); max-width: none; }
