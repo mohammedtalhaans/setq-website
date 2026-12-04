@@ -24,7 +24,7 @@
 }
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 12px;
+  scroll-padding-top: clamp(69px, 6vw, 91px);
 }
 body {
   margin: 0;
@@ -89,7 +89,8 @@ button {
 .sq-mast {
   border-bottom: 1px solid rgba(23, 37, 31, 0.12);
   background: var(--paper);
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 5;
 }
 .sq-mast-inner {
@@ -856,4 +857,16 @@ button {
 
 .sq-trace:has(.sq-trace-button[hidden]) .sq-trace-body {
   grid-template-columns: auto 1fr;
+}
+
+.sq-site :is(.ft-tour, .field-hardware) {
+  scroll-margin-top: 0;
+}
+@media (max-height: 540px) {
+  .sq-mast {
+    position: relative;
+  }
+  html {
+    scroll-padding-top: 12px;
+  }
 }

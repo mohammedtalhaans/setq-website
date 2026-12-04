@@ -33,7 +33,18 @@ try {
     if (!html.includes(placeholder))
       throw new Error(`Missing prerender target in ${file}`);
     // Use a replacement function so authored strings containing $ survive HTML injection.
-    html = html.replace(placeholder, () => `<div id="${id}">${body}</div>`);
+    // React emits the responsive hero preload alongside the markup. Start it
+    // before module preloads while retaining the same srcset and sizes.
+    const heroPreload = body.match(
+      /<link\b[^>]*rel="preload"[^>]*fetchPriority="high"[^>]*\/>/i,
+    )?.[0];
+    if (heroPreload)
+      html = html.replace(
+        '<meta name="theme-color"',
+        () => heroPreload + '\n    <meta name="theme-color"',
+      );
+    const markup = heroPreload ? body.replace(heroPreload, "") : body;
+    html = html.replace(placeholder, () => `<div id="${id}">${markup}</div>`);
     html = html.replace(
       /(src|href)="\/(brand|images|field-tour|field-hardware)\//g,
       '$1="./$2/',
@@ -44,6 +55,26 @@ try {
         "https://setq.com.au/",
         url.href.replace(/\/?$/, "/"),
       );
+    }
+    // A branch review must share the image from the revision the visitor opened.
+    const { CF_PAGES_BRANCH, CF_PAGES_URL } = process.env;
+    if (
+      file === "index.html" &&
+      CF_PAGES_URL &&
+      CF_PAGES_BRANCH &&
+      CF_PAGES_BRANCH !== "main"
+    ) {
+      const preview = new URL(CF_PAGES_URL);
+      for (const [property, path] of [
+        ["url", "./"],
+        ["image", "./social-preview.png"],
+      ]) {
+        const tag = new RegExp(`(property="og:${property}"\\s+content=")[^"]*`);
+        html = html.replace(
+          tag,
+          (_, prefix) => prefix + new URL(path, preview).href,
+        );
+      }
     }
     await fs.writeFile(filename, html);
     console.log(`Prerendered ${file}`);

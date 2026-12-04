@@ -7,6 +7,7 @@ import React, {
   useSyncExternalStore,
 } from "react";
 import { createRoot } from "react-dom/client";
+import EnquiryDialog from "./components/EnquiryDialog.jsx";
 import {
   ArrowLeft,
   ChartNoAxesColumnIncreasing,
@@ -138,6 +139,7 @@ class PreviewBoundary extends React.Component {
 
 function Tour() {
   const selected = useSyncExternalStore(subscribeHash, currentPanel);
+  const [enquiring, setEnquiring] = useState(false);
   const links = useRef([]);
   const [visited, setVisited] = useState(() => new Set([selected]));
   const active = panels.find((panel) => panel.id === selected);
@@ -177,13 +179,8 @@ function Tour() {
       <header className="lab-mast">
         <div className="lab-mast-inner">
           <a className="lab-wordmark" href="./" aria-label="SetQ home">
-            Set
-            <svg viewBox="0 0 47 48" aria-hidden="true">
-              <path
-                fill="currentColor"
-                d="M22.5 4C11.7 4 3 12.7 3 23.5S11.7 43 22.5 43c3.7 0 7.1-1 10-2.8l8 7.8 6.5-6.6-7.9-7.8a19.4 19.4 0 0 0 2.9-10.1C42 12.7 33.3 4 22.5 4Zm0 9a10.5 10.5 0 1 1 0 21 10.5 10.5 0 0 1 0-21Z"
-              />
-            </svg>
+            <img src="./brand/setq-symbol.svg" alt="" width="30" height="30" />
+            SetQ
           </a>
           <span className="lab-mast-name">Product tour</span>
           <a className="lab-back" href="./#platform">
@@ -256,7 +253,14 @@ function Tour() {
             )}
           </section>
         ))}
+        <div className="lab-enquiry">
+          <p>See how SetQ fits your gym.</p>
+          <button type="button" onClick={() => setEnquiring(true)}>
+            Request a demo <span aria-hidden="true">↗</span>
+          </button>
+        </div>
       </main>
+      <EnquiryDialog open={enquiring} onClose={() => setEnquiring(false)} />
     </div>
   );
 }
