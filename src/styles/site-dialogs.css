@@ -1,0 +1,363 @@
+.sq-site-dialog,
+.sq-site-dialog__privacy {
+  --dialog-paper: var(--paper, #f5f3e9);
+  --dialog-ink: var(--ink, #17251f);
+  --dialog-pine: var(--pine, #173d30);
+  --dialog-acid: var(--acid, #d6fc62);
+  --dialog-rule: var(--rule, #b9c2ad);
+  --dialog-muted: #47574b;
+}
+dialog.sq-site-dialog {
+  width: min(640px, calc(100% - 36px));
+  max-width: none;
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 58px 12px;
+  color: var(--dialog-ink);
+  background: var(--dialog-paper);
+  border: 1px solid var(--dialog-ink);
+  border-radius: 12px;
+  box-shadow: 0 20px 70px rgb(9 27 18 / 30%);
+  font-family: "Instrument Sans Variable", "Instrument Sans", Arial, sans-serif;
+  text-align: start;
+}
+.sq-site-dialog *,
+.sq-site-dialog *::before,
+.sq-site-dialog *::after {
+  box-sizing: border-box;
+}
+.sq-site-dialog::backdrop {
+  background: rgb(10 24 18 / 64%);
+}
+body:has(.sq-site-dialog[open]) {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sq-site-dialog[open] {
+    animation: sq-dialog-in 170ms ease-out;
+  }
+  .sq-site-dialog[open]::backdrop {
+    animation: sq-dialog-fade 140ms ease-out;
+  }
+}
+@keyframes sq-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes sq-dialog-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.sq-site-dialog__panel {
+  min-width: 0;
+}
+.sq-site-dialog__top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 50px;
+  padding: 3px clamp(14px, 4vw, 32px);
+  color: var(--dialog-paper);
+  background: var(--dialog-pine);
+}
+.sq-site-dialog__wordmark {
+  color: var(--dialog-acid);
+  font-size: 23px;
+  font-weight: 680;
+  letter-spacing: -0.085em;
+  line-height: 1;
+}
+.sq-site-dialog button,
+.sq-site-dialog select,
+.sq-site-dialog input,
+.sq-site-dialog textarea {
+  font-family: inherit;
+}
+.sq-site-dialog button,
+.sq-site-dialog a {
+  touch-action: manipulation;
+}
+.sq-site-dialog .sq-site-dialog__close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0 -8px 0 0;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dialog-paper);
+  cursor: pointer;
+}
+.sq-site-dialog__content {
+  padding: clamp(21px, 4vw, 36px);
+}
+.sq-site-dialog__content > h2 {
+  margin: 0;
+  color: var(--dialog-ink);
+  font-family: inherit;
+  font-size: clamp(34px, 6vw, 50px);
+  font-weight: 620;
+  line-height: 1.04;
+  letter-spacing: -0.058em;
+  overflow-wrap: break-word;
+}
+.sq-site-dialog__content > h2:focus {
+  outline: 0;
+}
+.sq-site-dialog .sq-site-dialog__intro {
+  margin: 14px 0 24px;
+  max-width: 55ch;
+  color: var(--dialog-muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.sq-site-dialog .sq-site-dialog__form {
+  display: grid;
+  margin: 0;
+  gap: 18px;
+}
+.sq-site-dialog__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.sq-site-dialog__field {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  align-content: start;
+}
+.sq-site-dialog .sq-site-dialog__field label {
+  display: block;
+  color: var(--dialog-ink);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.sq-site-dialog .sq-site-dialog__field label span {
+  color: var(--dialog-muted);
+  font-size: 0.95em;
+  font-weight: 450;
+}
+.sq-site-dialog .sq-site-dialog__field :is(input, select, textarea),
+.sq-site-dialog .sq-site-dialog__draft {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  margin: 0;
+  border: 1px solid #788674;
+  border-radius: 5px;
+  padding: 10px 12px;
+  color: var(--dialog-ink);
+  background: #fffdf4;
+  font-size: 16px;
+  font-weight: 450;
+  line-height: 1.45;
+}
+.sq-site-dialog__field textarea {
+  resize: vertical;
+}
+.sq-site-dialog .sq-site-dialog__field ::placeholder {
+  color: #586357;
+  opacity: 1;
+}
+.sq-site-dialog .sq-site-dialog__field [aria-invalid="true"] {
+  border: 2px solid #90372e;
+  padding: 9px 11px;
+}
+.sq-site-dialog__error {
+  color: #832e29;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.sq-site-dialog__handoff {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  margin-top: 2px;
+  padding-top: 18px;
+  border-top: 1px solid var(--dialog-rule);
+}
+.sq-site-dialog__handoff p {
+  flex: 1 1 220px;
+  margin: 0;
+  color: var(--dialog-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.sq-site-dialog__handoff strong {
+  color: var(--dialog-ink);
+  font-weight: 650;
+}
+.sq-site-dialog
+  :is(
+    .sq-site-dialog__primary,
+    .sq-site-dialog__secondary,
+    .sq-site-dialog__link
+  ) {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  max-width: 100%;
+  margin: 0;
+  padding: 9px 14px;
+  color: var(--dialog-ink);
+  font-size: 15px;
+  line-height: 1.3;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+.sq-site-dialog .sq-site-dialog__primary {
+  background: var(--dialog-acid);
+  border: 1px solid var(--dialog-pine);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+}
+.sq-site-dialog .sq-site-dialog__secondary {
+  background: transparent;
+  border: 1px solid var(--dialog-pine);
+  border-radius: 5px;
+}
+.sq-site-dialog .sq-site-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+.sq-site-dialog .sq-site-dialog__link,
+.sq-site-dialog__privacy .sq-site-dialog__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  justify-content: flex-start;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: var(--dialog-pine);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sq-site-dialog :is(button, a, select, textarea, input):focus-visible {
+  outline: 3px solid var(--dialog-pine);
+  outline-offset: 2px;
+}
+.sq-site-dialog .sq-site-dialog__close:focus-visible {
+  outline-color: var(--dialog-acid);
+}
+.sq-site-dialog .sq-site-dialog__draft {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 14px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  resize: vertical;
+}
+.sq-site-dialog .sq-site-dialog__status {
+  margin: 8px 0 0;
+  color: var(--dialog-pine);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.sq-site-dialog__status:empty {
+  display: none;
+}
+.sq-site-dialog__privacy {
+  margin-top: 24px;
+}
+.sq-site-dialog__privacy section {
+  margin: 0;
+  padding: 18px 0;
+  border-top: 1px solid var(--dialog-rule);
+}
+.sq-site-dialog__privacy :is(h2, h3) {
+  margin: 0 0 7px;
+  font:
+    650 18px/1.3 "Instrument Sans Variable",
+    "Instrument Sans",
+    Arial,
+    sans-serif;
+  letter-spacing: -0.025em;
+}
+.sq-site-dialog__privacy p {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--dialog-muted);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.sq-site-dialog__privacy p + p {
+  margin-top: 8px;
+}
+.sq-site-dialog__privacy .sq-site-dialog__contact {
+  border-top: 1px solid var(--dialog-rule);
+  width: 100%;
+  margin-top: 0;
+  padding-top: 16px;
+}
+@media (hover: hover) {
+  .sq-site-dialog__close:hover {
+    background: #2a4f3c;
+  }
+  .sq-site-dialog__primary:hover {
+    background: #c7ee51;
+  }
+  .sq-site-dialog__secondary:hover {
+    background: #e5ead9;
+  }
+  .sq-site-dialog__link:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+@media (max-width: 520px) {
+  dialog.sq-site-dialog {
+    width: calc(100% - 16px);
+    max-height: calc(100dvh - 16px);
+    border-radius: 9px;
+  }
+  .sq-site-dialog__top {
+    min-height: 47px;
+    padding-inline: 20px;
+  }
+  .sq-site-dialog__content {
+    padding: 22px 18px 24px;
+  }
+  .sq-site-dialog__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .sq-site-dialog .sq-site-dialog__form {
+    gap: 14px;
+  }
+  .sq-site-dialog__handoff p {
+    flex-basis: 100%;
+  }
+  .sq-site-dialog__handoff .sq-site-dialog__primary {
+    width: 100%;
+  }
+}

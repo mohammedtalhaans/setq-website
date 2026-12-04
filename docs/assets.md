@@ -1,5 +1,7 @@
 # Asset provenance
 
+This is the October 2026 website record. See the [December website direction](website-design.md) for the current public experience, evidence and visual system.
+
 ## Gym
 
 `src/components/GymScene.jsx` contains original procedural geometry for strength machines, treadmills, bike, benches, dumbbell racks, towels, plant, cabinet and the cutaway architectural floor. It is illustrative and is not a measured installation. A single 128px locally generated wood map supplies subtle grain. Static geometry is merged per material. Finite dynamic meshes and a one-plane original shader handle interaction. The shader derives distance/ring/fade operations from the concepts in The Book of Shaders; no reference shader code is copied.

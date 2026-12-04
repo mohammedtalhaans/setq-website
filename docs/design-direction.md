@@ -1,5 +1,7 @@
 # SetQ: design direction before implementation
 
+This is the October 2026 website record. See the [December website direction](website-design.md) for the current public experience, evidence and visual system.
+
 The visitor is an owner or operator of a gym. The page's job is to turn curiosity into a conversation about an early-access pilot, addressed to founder@setq.com.au. SetQ's category is an AI native operating system for gyms; its concrete wedge is intelligence from equipment activity.
 
 ## Tokens

@@ -2,25 +2,33 @@
 <html lang="en-AU">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f5f2eb" />
-    <title>SetQ — Your gym, one step ahead.</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#172b23" />
+    <title>SetQ — Gym floor intelligence for owners and operators</title>
     <meta
       name="description"
-      content="Meet SetQ, the AI native operating system for gyms. Turn equipment activity into clearer decisions, smarter floor planning, and a more connected operation. Explore early access."
+      content="Help members find a free machine, follow up on equipment reports, and compare how machines are used. Explore SetQ and discuss a pilot for your Australian gym."
     />
     <link rel="canonical" href="https://setq.com.au/" />
     <link rel="icon" type="image/svg+xml" href="./brand/setq-symbol.svg" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="SetQ — Your gym, one step ahead." />
+    <meta property="og:site_name" content="SetQ" />
+    <meta property="og:title" content="SetQ — Your floor, in focus." />
     <meta
       property="og:description"
-      content="The AI native operating system for gyms. A feel for your floor. A head for your business."
+      content="Equipment intelligence for gym owners, front desk teams and the members on their floor. Try the interactive tour."
     />
+    <meta property="og:locale" content="en_AU" />
     <meta property="og:url" content="https://setq.com.au/" />
     <meta
       property="og:image"
       content="https://setq.com.au/social-preview.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="SetQ. Your floor, in focus. A hand adjusting a weight stack."
     />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json">
@@ -31,25 +39,27 @@
         "url": "https://setq.com.au/",
         "logo": "https://setq.com.au/brand/setq-symbol.svg",
         "email": "founder@setq.com.au",
-        "description": "An AI native operating system for gyms, beginning with equipment and floor intelligence."
+        "description": "Equipment and floor intelligence for gym operators."
       }
     </script>
   </head>
   <body>
     <div id="root"></div>
     <noscript
-      ><p
-        style="
-          padding: 20px;
-          text-align: center;
-          color: #594431;
-          font-family: sans-serif;
-        "
-      >
-        Enable JavaScript for the interactive views, or
+      ><style>
+        .ft-canvas,
+        .ft-more,
+        .sq-trace-button,
+        .hwf-choice,
+        .hwf-action {
+          display: none !important;
+        }
+      </style>
+      <p style="padding: 16px; text-align: center">
+        The interactive demos use JavaScript.
         <a href="mailto:founder@setq.com.au?subject=SetQ%20demo%20request"
-          >email founder@setq.com.au to discuss a demo</a
-        >.
+          >Email SetQ about your gym.</a
+        >
       </p></noscript
     >
     <script type="module" src="/src/main.jsx"></script>

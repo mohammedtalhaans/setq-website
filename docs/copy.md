@@ -1,5 +1,7 @@
 # SetQ website copy
 
+This is the October 2026 website record. See the [December website direction](website-design.md) for the current public experience, evidence and visual system.
+
 Version 1 · 2026-10-08. Final UI may tighten these lines while preserving claim boundaries in research-positioning.md.
 
 ## Navigation and brand

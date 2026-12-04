@@ -1,5 +1,7 @@
 # Final verification
 
+This is the October 2026 website record. See the [December website direction](website-design.md) for the current public experience, evidence and visual system.
+
 2026-10-08 · Tested the compiled production build locally before publication.
 
 - Production build and HTML pre-render succeeded. Headlines, copy, SVGs and contact information are present in shipped HTML before JavaScript runs.

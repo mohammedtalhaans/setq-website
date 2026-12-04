@@ -1,5 +1,7 @@
 # SetQ brand
 
+This is the October 2026 website record. See the [December website direction](website-design.md) for the current public experience, evidence and visual system.
+
 ## Position
 
 An AI native operating system for gym owners and operators, beginning with intelligence from their equipment. SetQ bridges the physical floor and the owner's next decision.

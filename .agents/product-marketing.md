@@ -1,5 +1,7 @@
 # SetQ product marketing context
 
+This is the October 2026 website record. See the [December website direction](../docs/website-design.md) for the current public experience, evidence and visual system.
+
 **Document version:** v2
 **Last updated:** 2026-10-08
 **Basis:** User instructions, source inspection and primary-source research. The founder supplied current deployment and availability information on 2026-10-08; it is accepted as business information and has not been independently verified here. Audience and buying objections remain informed hypotheses, not customer interview findings.
