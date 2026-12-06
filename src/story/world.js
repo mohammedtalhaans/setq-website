@@ -43,6 +43,10 @@ export const MACHINES = [
 ].map(([name, kind, c, r, use], i) => ({ name, kind, x: COLS[c], z: ROWS[r], row: r, col: c, use: !!use, hero: c === 1 && r === 1, i }));
 export const GRID_CENTRE = new THREE.Vector3(10, 0, -6.5);
 
+// Building everything in one go would freeze the page for a moment. A breath between the large
+// parts keeps the loader moving and the page answering.
+const breathe = () => (globalThis.scheduler?.yield ? globalThis.scheduler.yield() : new Promise((r) => setTimeout(r, 0)));
+
 export async function buildWorld(stage) {
   const { scene, camera } = stage;
   scene.add(camera);
@@ -54,6 +58,7 @@ export async function buildWorld(stage) {
 
   const stack = buildStack({ lifted: 5 });
   gym.add(stack.group);
+  await breathe();
   const sensor = buildSensor();
   sensor.group.position.copy(SENSOR_AT).setY(S.HEAD_T);
   stack.head.add(sensor.group);
@@ -106,6 +111,7 @@ export async function buildWorld(stage) {
   pools.position.set(GRID_CENTRE.x, FLOOR + 0.06, GRID_CENTRE.z);
   floorGroup.add(pools);
 
+  await breathe();
   const machines = [];
   const ringGeo = new THREE.RingGeometry(7.85, 8.2, 128);
   ringGeo.rotateX(-Math.PI / 2);
@@ -122,6 +128,7 @@ export async function buildWorld(stage) {
     ring.position.set(0, FLOOR + 0.12, -6.2);
     g.add(ring);
     floorGroup.add(g);
+    if (m.i % 4 === 3) await breathe();
     machines.push({ ...m, group: g, tower, ring, phase: (m.i * 0.37) % 1, centre: new THREE.Vector3(m.x, 4, m.z - 5) });
   }
   // General light for the wide view; the studio environment does the rest.
@@ -129,6 +136,7 @@ export async function buildWorld(stage) {
   wide.position.set(-30, 80, 40);
   scene.add(wide);
 
+  await breathe();
   /* ---------- objects that travel with the camera: the phone and the desk ---------- */
   const rig = new THREE.Group();
   camera.add(rig);
@@ -160,6 +168,7 @@ export async function buildWorld(stage) {
   dawn.renderOrder = -5;
   rig.add(dawn);
 
+  await breathe();
   /* ---------- the studio ---------- */
   const studio = new THREE.Group();
   studio.position.y = STUDIO_Y;
@@ -371,5 +380,5 @@ export async function buildWorld(stage) {
     return out;
   }
 
-  return { apply, project, stack, sensor, beam, machines, phone, display, desk, kit, studio, gym, control };
+  return { apply, project, stack, sensor, beam, machines, phone, display, desk, kit, studio, gym, control, appTex };
 }

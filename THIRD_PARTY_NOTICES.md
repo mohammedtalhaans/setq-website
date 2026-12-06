@@ -17,15 +17,17 @@ Versions are the ones pinned in `package-lock.json`.
 
 ## Typefaces
 
-Loaded from Google Fonts at run time. All are licensed under the SIL Open Font License 1.1.
+Served from this site. The files in `src/fonts/` are made by `tools/fonts.py` from the Fontsource packages below: each family is cut into a core set, the rest of Latin and extended Latin, and the variable fonts keep only the weight range the site uses. All are licensed under the SIL Open Font License 1.1; the licence texts are in `public/licenses/` and are published with the site.
 
-| Typeface | Used for |
-|---|---|
-| Hanken Grotesk | Headlines and text |
-| Newsreader | The emphasised word in a headline, product names, long reading |
-| Geist Mono | Labels and data |
-| Barlow Condensed | The app screen drawn on the phone |
-| Space Mono | The receipt and the app screen |
+| Typeface | Package and version | Used for |
+|---|---|---|
+| Hanken Grotesk | @fontsource-variable/hanken-grotesk 5.3.0 | Headlines and text |
+| Newsreader | @fontsource-variable/newsreader 5.3.0 | The emphasised word in a headline, product names, long reading |
+| Geist Mono | @fontsource-variable/geist-mono 5.3.0 | Labels and data |
+| Barlow Condensed | @fontsource/barlow-condensed 5.3.0 | The app screen drawn on the phone |
+| Space Mono | @fontsource/space-mono 5.3.0 | The receipt and the app screen |
+
+`tools/fonts.py` uses fontTools (MIT) and brotli (MIT) when the fonts are rebuilt. Neither is shipped.
 
 ## Names and marks
 

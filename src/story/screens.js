@@ -273,6 +273,7 @@ export function appScreen() {
   canvas.width = W;
   canvas.height = H;
   const c = canvas.getContext('2d');
+  const paint = () => {
   const INK = '#15130f';
   const PAPER = '#f3ecdc';
   const MINT = '#c7e6c3';
@@ -492,9 +493,17 @@ export function appScreen() {
     }
   });
   c.textAlign = 'left';
+  };
+  paint();
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
+  // The condensed and mono faces are not needed for the first frame, so they load after it.
+  // Until they arrive the screen is drawn with fallbacks; this draws it again with the real ones.
+  tex.userData.repaint = () => {
+    paint();
+    tex.needsUpdate = true;
+  };
   return tex;
 }

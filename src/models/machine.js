@@ -32,21 +32,28 @@ function mats() {
   return M;
 }
 
+// Twelve machines share three designs, so each distinct shape is built once and reused.
+const shapes = new Map();
+const shape = (key, make) => shapes.get(key) ?? (shapes.set(key, make()), shapes.get(key));
+
 function tube(points, r, mat, seg = 40) {
-  const curve = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(p[0], p[1], p[2])), false, 'catmullrom', 0.2);
-  const m = new THREE.Mesh(new THREE.TubeGeometry(curve, seg, r, 12, false), mat);
+  const geo = shape(`tube:${points.join(';')}:${r}:${seg}`, () => {
+    const curve = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(p[0], p[1], p[2])), false, 'catmullrom', 0.2);
+    return new THREE.TubeGeometry(curve, seg, r, 12, false);
+  });
+  const m = new THREE.Mesh(geo, mat);
   m.castShadow = true;
   return m;
 }
 function pad(w, h, d, x, y, z, rx = 0) {
-  const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 4, Math.min(w, h, d) * 0.32), mats().pad);
+  const m = new THREE.Mesh(shape(`pad:${w}:${h}:${d}`, () => new RoundedBoxGeometry(w, h, d, 4, Math.min(w, h, d) * 0.32)), mats().pad);
   m.position.set(x, y, z);
   m.rotation.x = rx;
   m.castShadow = true;
   return m;
 }
 function bar(w, h, d, x, y, z, mat = mats().frame) {
-  const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 2, Math.min(w, h, d) * 0.2), mat);
+  const m = new THREE.Mesh(shape(`bar:${w}:${h}:${d}`, () => new RoundedBoxGeometry(w, h, d, 2, Math.min(w, h, d) * 0.2)), mat);
   m.position.set(x, y, z);
   m.castShadow = m.receiveShadow = true;
   return m;

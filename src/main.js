@@ -7,6 +7,8 @@ import { T, SET_AT, buildState, buildTimeline, createUI, isPortrait } from './st
 import { parse, push, onChange, TITLES, PAPER } from './story/router.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+// Marks on the browser's performance timeline, so a start-up can be read in any profiler.
+const mark = (name) => performance.mark(`setq:${name}`);
 const $ = (s) => document.querySelector(s);
 
 // Moments of the film that the other pages borrow as backdrops.
@@ -19,7 +21,8 @@ function plain(reason) {
   if (reason) console.warn('SetQ is showing the plain document:', reason);
   const views = { home: $('#view-home'), product: $('#view-product'), company: $('#view-company'), investors: $('#view-investors'), legal: $('#view-legal') };
   const body = document.body;
-  body.classList.remove('loading', 'intro');
+  window.__early?.stop();
+  body.classList.remove('loading', 'intro', 'early');
   body.classList.add('static');
   function show() {
     const r = parse();
@@ -64,9 +67,16 @@ async function boot() {
   const gl = document.createElement('canvas').getContext('webgl2');
   if (new URLSearchParams(location.search).has('static') || !gl) return plain('no WebGL 2');
   gl.getExtension('WEBGL_lose_context')?.loseContext();
-  await Promise.all(
-    ['600 64px "Hanken Grotesk"', '300 84px "Hanken Grotesk"', '400 30px "Hanken Grotesk"', '700 60px "Hanken Grotesk"', '500 24px "Geist Mono"', '400 21px "Geist Mono"', 'italic 900 200px "Barlow Condensed"', '400 32px "Space Mono"', '700 32px "Space Mono"'].map((f) => document.fonts.load(f)),
-  ).catch(() => {});
+  // A page with no scene on it (Company, Privacy) is already being read. Building the scene is
+  // heavy, so it waits for a quiet moment instead of making the first scroll stutter.
+  if (window.__early && !document.querySelector(`#view-${document.body.dataset.route} .stage`)) {
+    await new Promise((r) => setTimeout(r, 900));
+    await new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 2500 }) : setTimeout(r, 300)));
+  }
+  // The labels drawn on the stack and the sensor need these two faces before the first frame.
+  // Give up after a moment rather than hold the whole site for a font.
+  const face = (f) => document.fonts.load(f).catch(() => {});
+  await Promise.race([Promise.all(['600 64px "Hanken Grotesk"', '500 24px "Geist Mono"'].map(face)), new Promise((r) => setTimeout(r, 2500))]);
 
   const q = new URLSearchParams(location.search);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -83,11 +93,21 @@ async function boot() {
   const views = { home: $('#view-home'), product: $('#view-product'), company: $('#view-company'), investors: $('#view-investors'), legal: $('#view-legal') };
   film.style.setProperty('--screens', String(T + 1));
 
+  mark('fonts');
+  // Phones drop the graphics context of a page left in the background. Everything the scene has
+  // drawn into (lighting, buffers) goes with it, so the clean recovery is to start again.
+  canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
+  canvas.addEventListener('webglcontextrestored', () => location.reload());
   const stage = createStage(canvas, { quality });
+  mark('stage');
   const world = await buildWorld(stage);
+  mark('world');
   const st = buildState();
   let tl = buildTimeline(st);
   let portrait = isPortrait();
+  // From here this script owns the page: the early script's observers and menu handler step aside.
+  const early = !!window.__early;
+  window.__early?.stop();
   const ui = createUI(world, st);
 
   /* poses: snapshots of the film's state, taken once per layout */
@@ -109,7 +129,20 @@ async function boot() {
   snapshot();
 
   /* layout */
+  // On phones the words sit over the picture with a shade behind them. The shade is as tall as
+  // the words: this measures each block and hands the height to the stylesheet as --scrim.
+  function scrims() {
+    for (const copy of document.querySelectorAll('.shot .copy, .stage .copy')) {
+      const first = copy.firstElementChild;
+      const box = copy.closest('.shot') || copy;
+      const r = box.getBoundingClientRect();
+      if (!first || !r.height) continue;
+      box.style.setProperty('--scrim', `${Math.round(r.bottom - first.getBoundingClientRect().top + 130)}px`);
+    }
+  }
+  document.fonts?.ready.then(scrims);
   let range = 1;
+  let lastFilmH = 0;
   let dprCap = maxDpr;
   const probe = document.createElement('div');
   probe.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:100lvh;visibility:hidden;pointer-events:none';
@@ -123,7 +156,20 @@ async function boot() {
       sized = key;
       stage.resize(sw, sh, dprCap);
     }
-    range = Math.max(1, film.offsetHeight - window.innerHeight);
+    // Turning a phone changes the film's length in pixels. Keep the visitor at the same moment of
+    // the film instead of the same pixel, which would land them somewhere else entirely. A small
+    // change (a browser bar sliding away) is left alone, or scrolling would fight the visitor.
+    const filmH = film.offsetHeight;
+    const was = range;
+    const y = window.scrollY;
+    range = Math.max(1, filmH - window.innerHeight);
+    if (route === 'home' && lastFilmH && Math.abs(filmH - lastFilmH) / lastFilmH > 0.15 && y <= was + 2) scrollToY((y / was) * range, true);
+    lastFilmH = filmH;
+    // The wide scenes are composed for a 16:10 window. A squarer one (a tablet on its side) sees
+    // less to either side, which pushed the subject into the words, so the camera steps back just
+    // enough to keep the same width in view.
+    stage.camera.zoom = isPortrait() ? 1 : clamp(sw / sh / 1.55, 0.8, 1);
+    scrims();
     anchors.forEach((a, i) => (a.style.top = `${(SET_AT[i] / T) * range + 2}px`));
     if (isPortrait() !== portrait) {
       portrait = isPortrait();
@@ -196,27 +242,36 @@ async function boot() {
     seenIO.observe(s);
   });
 
-  function show(next, target) {
+  // `joining` is the first call on a page that is already on screen (see the early script in
+  // index.html): the visitor may be reading, so nothing they can see is reset.
+  function show(next, target, joining = false) {
     route = next;
     document.body.dataset.route = next;
     for (const k in views) views[k].hidden = k !== next;
     document.title = TITLES[next];
     document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === next));
-    document.body.classList.remove('ink', 'onpaper', 'oncoal', 'floor');
+    if (!joining) document.body.classList.remove('ink', 'onpaper', 'oncoal', 'floor');
     gsap.killTweensOf(st);
     pose = null;
     if (lenis) lenis.resize();
+    scrims();
+    // Keyboard and screen-reader users land in the new page, not on the link they left behind.
+    if (!joining && document.activeElement && document.activeElement !== document.body) views[next].focus({ preventScroll: true });
     if (next === 'home') {
       layout();
       scrollToY(yOf(target), true);
     } else {
-      scrollToY(yOf(target), true);
-      const first = views[next].querySelector('.stage');
+      if (!joining) scrollToY(yOf(target), true);
+      const stages = [...views[next].querySelectorAll('.stage')];
+      const first = stages[0];
       stageVisible = !!first;
-      document.querySelectorAll(`#view-${next} .stage`).forEach((s) => s.classList.remove('in'));
+      if (!joining) stages.forEach((s) => s.classList.remove('in'));
       if (first) {
-        setPose(first.dataset.pose, true);
-        requestAnimationFrame(() => first.classList.add('in'));
+        // When joining, take the pose of the stage the visitor has reached.
+        let at = first;
+        if (joining) for (const s of stages) if (s.getBoundingClientRect().top < window.innerHeight * 0.5) at = s;
+        setPose(at.dataset.pose, true);
+        if (!joining) requestAnimationFrame(() => first.classList.add('in'));
       }
     }
   }
@@ -289,7 +344,24 @@ async function boot() {
     st.light = 1;
     st.beamGrow = 1;
   }
+  // Work the first frame does not need, done once the page is up and the browser is idle.
+  function later() {
+    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 400));
+    // The app screen's display faces, then draw the screen again with them.
+    Promise.all(['italic 900 200px "Barlow Condensed"', '400 32px "Space Mono"', '700 32px "Space Mono"'].map(face)).then(() => world.appTex.userData.repaint());
+    // The daylight studio for the last scenes.
+    idle(() => stage.env.day, { timeout: 4000 });
+  }
+
   function intro() {
+    mark('shown');
+    setTimeout(later, 1200);
+    if (document.body.classList.contains('early')) {
+      // The page was already up; let the scene fade in behind it.
+      document.body.classList.add('joined');
+      document.body.classList.remove('early');
+      setTimeout(() => document.body.classList.remove('joined'), 1300);
+    }
     document.body.classList.remove('loading');
     if (skipIntro) return;
     document.body.classList.add('intro');
@@ -300,11 +372,21 @@ async function boot() {
 
   layout();
   window.addEventListener('resize', layout);
-  if (first.route !== 'home' || first.target) show(first.route, first.target);
+  if (first.route !== 'home' || first.target) show(first.route, first.target, early && first.route !== 'home');
+
+  mark('ui');
+  if (!q.has('nowarm')) await stage.warm();
+  mark('warm');
 
   const timer = new THREE.Timer();
   let frames = 0;
   // If the device cannot hold the frame rate, give up resolution and blur before smoothness.
+  // Each step is tried in turn while the average frame stays slow. Phones start lighter, so their
+  // first steps are resolution; ambient occlusion goes last because it is the most visible loss.
+  const steps =
+    quality === 'high'
+      ? [() => (stage.dofAllowed = false), () => (dprCap = Math.min(dprCap, 1.25)), () => ((dprCap = 1), (stage.ao.configuration.halfRes = true))]
+      : [() => (dprCap = Math.min(dprCap, 1.25)), () => (dprCap = 1), () => (stage.ao.enabled = false)];
   let level = 0;
   let acc = 0;
   let n = 0;
@@ -320,14 +402,8 @@ async function boot() {
     const avg = acc / n;
     acc = 0;
     n = 0;
-    if (avg > 30 && level < 3 && !q.has('t')) {
-      level++;
-      if (level === 1) stage.dofAllowed = false;
-      if (level === 2) dprCap = Math.min(dprCap, 1.25);
-      if (level === 3) {
-        dprCap = 1;
-        stage.ao.configuration.halfRes = true;
-      }
+    if (avg > 30 && level < steps.length && !q.has('t')) {
+      steps[level++]();
       layout();
     }
   }
@@ -360,6 +436,7 @@ async function boot() {
     }
     ui.update(dt, t, route === 'home' ? null : route, stageVisible);
     if (!covered) stage.render(dt);
+    if (frames === 0) mark('frame1');
     frames++;
     if (frames === 3) intro();
     if (frames === 8) window.__ready = true;

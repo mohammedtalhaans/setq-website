@@ -1,6 +1,16 @@
 import * as THREE from 'three';
-import { surfaces, canvasTexture } from '../gfx/textures.js';
-import { slab } from './stack.js';
+import { surfaces, canvasTexture as drawTexture } from '../gfx/textures.js';
+import { slab as makeSlab } from './stack.js';
+
+// Every sensor is identical, so its extruded bodies and drawn maps are made for the first one and
+// reused by the rest. Builds are deterministic: the nth request is always for the same thing.
+const made = { list: [], i: 0 };
+const once = (make) => {
+  const i = made.i++;
+  return made.list[i] ?? (made.list[i] = make());
+};
+const slab = (...a) => once(() => makeSlab(...a));
+const canvasTexture = (...a) => once(() => drawTexture(...a));
 
 // The sensor: 58 x 36 x 14 mm. One unit is 10 cm.
 export const B = { L: 0.58, W: 0.36, H: 0.14 };
@@ -52,6 +62,7 @@ const box = (w, h, d, mat, x = 0, y = 0, z = 0) => {
 };
 
 export function buildSensor() {
+  made.i = 0;
   const lib = surfaces();
   const group = new THREE.Group();
 

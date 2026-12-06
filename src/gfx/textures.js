@@ -101,23 +101,34 @@ export function canvasTexture(w, h, draw, { srgb = true, repeat = null } = {}) {
   return t;
 }
 
-// Shared surface library, built once.
+// Shared surface library. Each height field is computed once, each map once per strength, and a
+// request that differs only in its repeat gets a clone that shares the same pixels on the GPU.
 let lib = null;
 export function surfaces() {
   if (lib) return lib;
   const n = 256;
+  const fields = {};
+  const maps = {};
+  const field = (name, layers, seed) => fields[name] ?? (fields[name] = heightField(n, layers, seed));
+  const share = (key, make, rep) => {
+    const base = maps[key] ?? (maps[key] = make());
+    const t = base.clone();
+    t.repeat.set(rep[0], rep[1]);
+    return t;
+  };
+  const SATIN = [{ cells: 96, amp: 0.5 }, { cells: 40, amp: 0.35 }, { cells: 12, amp: 0.25 }];
+  const BEAD = [{ cells: 128, amp: 0.6 }, { cells: 64, amp: 0.3 }];
+  const BRUSHED = [{ cells: 128, amp: 0.55, sx: 1, sy: 0.03 }, { cells: 64, amp: 0.3, sx: 1, sy: 0.02 }];
+  const SMUDGE = [{ cells: 5, amp: 0.6 }, { cells: 11, amp: 0.3 }, { cells: 40, amp: 0.12 }];
   lib = {
     // Fine orange-peel of a satin coating.
-    satin: (rep = [6, 6], s = 1.6) =>
-      normalFromHeight(heightField(n, [{ cells: 96, amp: 0.5 }, { cells: 40, amp: 0.35 }, { cells: 12, amp: 0.25 }], 11), n, s, rep),
+    satin: (rep = [6, 6], s = 1.6) => share(`satin:${s}`, () => normalFromHeight(field('satin', SATIN, 11), n, s), rep),
     // Bead-blasted anodised aluminium.
-    bead: (rep = [4, 4], s = 1.1) => normalFromHeight(heightField(n, [{ cells: 128, amp: 0.6 }, { cells: 64, amp: 0.3 }], 23), n, s, rep),
+    bead: (rep = [4, 4], s = 1.1) => share(`bead:${s}`, () => normalFromHeight(field('bead', BEAD, 23), n, s), rep),
     // Long faint streaks of drawn or brushed steel.
-    brushed: (rep = [1, 1], s = 1.0) =>
-      normalFromHeight(heightField(n, [{ cells: 128, amp: 0.55, sx: 1, sy: 0.03 }, { cells: 64, amp: 0.3, sx: 1, sy: 0.02 }], 37), n, s, rep),
+    brushed: (rep = [1, 1], s = 1.0) => share(`brushed:${s}`, () => normalFromHeight(field('brushed', BRUSHED, 37), n, s), rep),
     // Slow variation in gloss, like handling marks.
-    smudge: (rep = [1, 1], base = 0.5, amt = 0.25) =>
-      greyFromHeight(heightField(n, [{ cells: 5, amp: 0.6 }, { cells: 11, amp: 0.3 }, { cells: 40, amp: 0.12 }], 53), n, base, amt, rep),
+    smudge: (rep = [1, 1], base = 0.5, amt = 0.25) => share(`smudge:${base}:${amt}`, () => greyFromHeight(field('smudge', SMUDGE, 53), n, base, amt), rep),
   };
   return lib;
 }

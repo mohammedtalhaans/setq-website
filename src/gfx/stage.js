@@ -25,7 +25,15 @@ export function createStage(canvas, { quality = 'high' } = {}) {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x030304);
-  const env = { night: nightStudio(renderer), day: dayStudio(renderer) };
+  // The daylight studio is only needed near the end of the film, so it is made on first use
+  // (main.js asks for it once the page is idle, well before the film reaches it).
+  let day = null;
+  const env = {
+    night: nightStudio(renderer),
+    get day() {
+      return day ?? (day = dayStudio(renderer));
+    },
+  };
   scene.environment = env.night;
   scene.environmentIntensity = 0.9;
 
@@ -35,11 +43,11 @@ export function createStage(canvas, { quality = 'high' } = {}) {
   const key = new THREE.SpotLight(0xf3f6ff, 900, 60, 0.32, 0.9, 2);
   key.position.set(-7, 16, 10);
   key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.mapSize.set(quality === 'high' ? 2048 : 1024, quality === 'high' ? 2048 : 1024);
   key.shadow.bias = -0.0004;
   key.shadow.normalBias = 0.012;
   key.shadow.radius = 5;
-  key.shadow.blurSamples = 16;
+  key.shadow.blurSamples = quality === 'high' ? 16 : 10;
   key.shadow.camera.near = 4;
   key.shadow.camera.far = 40;
   scene.add(key, key.target);
@@ -74,7 +82,7 @@ export function createStage(canvas, { quality = 'high' } = {}) {
   const vignette = new VignetteEffect({ offset: 0.32, darkness: 0.62 });
   composer.addPass(new EffectPass(camera, bloom, tone, vignette));
 
-  const smaa = new SMAAEffect({ preset: SMAAPreset.ULTRA });
+  const smaa = new SMAAEffect({ preset: quality === 'high' ? SMAAPreset.ULTRA : SMAAPreset.HIGH });
   const noise = new NoiseEffect({ blendFunction: BlendFunction.OVERLAY, premultiply: false });
   noise.blendMode.opacity.value = 0.16;
   composer.addPass(new EffectPass(camera, smaa, noise));
@@ -93,5 +101,20 @@ export function createStage(canvas, { quality = 'high' } = {}) {
     camera.updateProjectionMatrix();
   }
 
-  return { size, renderer, scene, camera, composer, env, key, rim, ao, dof, dofPass, bloom, tone, vignette, noise, resize, dofAllowed: quality === 'high', render: (dt) => composer.render(dt) };
+  // Compile shaders before the first frame needs them. Drawing compiles them one at a time and
+  // waits for each; this hands them all to the driver at once and waits without blocking the page.
+  // The scene is drawn into the composer's buffer, so that buffer must be bound while compiling or
+  // the programs would be built for the wrong output and built again on the first frame.
+  async function warm(object = scene) {
+    const prev = renderer.getRenderTarget();
+    renderer.setRenderTarget(composer.inputBuffer);
+    try {
+      await renderer.compileAsync(object, camera, scene);
+    } catch {
+      /* the first frame compiles whatever is left */
+    }
+    renderer.setRenderTarget(prev);
+  }
+
+  return { size, renderer, scene, camera, composer, env, key, rim, ao, dof, dofPass, bloom, tone, vignette, noise, resize, warm, dofAllowed: quality === 'high', render: (dt) => composer.render(dt) };
 }

@@ -38,7 +38,7 @@ npm run build
 npm run preview
 ```
 
-`npm run build` writes `dist/`: the bundle, then `tools/prerender.mjs` writes one HTML file per page (so each address opens on its own page before any script runs), styles for browsers with scripts off, `sitemap.xml` and `robots.txt`.
+`npm run build` writes `dist/`: the bundle, then `tools/prerender.mjs` writes one HTML file per page (so each address opens on its own page before any script runs), font preloads, styles for browsers with scripts off, `sitemap.xml` and `robots.txt`.
 
 Two other builds:
 
@@ -47,6 +47,9 @@ Two other builds:
 
 ## How it behaves
 
+- **Loading.** The film waits behind a thin red line until the scene's first frame. Every other page shows its words at once and the scene fades in behind them when it is ready; a small inline script in `index.html` handles that first moment and hands over to `src/main.js`.
+- **Three layouts.** Wide; portrait (phones and tablets held upright); and short (a phone on its side). `isPortrait()` and `isShort()` in `src/story/film.js` and the media queries in `src/styles/main.css` make the same decision and must be kept in step.
+- **Slow devices.** If frames stay slow the site gives up resolution first, then finer effects, and keeps the motion smooth.
 - **Forms.** There is no server. The forms prepare an email to founder@setq.com.au in the visitor's own mail app and say so. They never claim a message was received.
 - **Without 3D.** A browser with no WebGL 2, a scene that fails to start, or `?static` on any address shows the plain document: every page readable, links and menu working, no film. With scripts off the same styles apply.
 - **Reduced motion** is respected.
@@ -80,8 +83,11 @@ src/main.js           boot, routing, the frame loop, the plain fallback
 src/story/            the film's timeline, the world, the router, drawn screens
 src/models/           stack, sensor, beam, machines, devices
 src/gfx/              renderer, studio lighting, procedural surfaces
-src/styles/           main.css, static.css (the plain document)
-tools/prerender.mjs   per-page files, no-script styles, sitemap
+src/styles/           main.css, fonts.css (generated), static.css (the plain document)
+src/fonts/            the typefaces, cut down by tools/fonts.py (committed)
+public/_headers       long-lived caching for hashed files (Cloudflare Pages)
+tools/prerender.mjs   per-page files, font preloads, no-script styles, sitemap
+tools/fonts.py        rebuilds src/fonts and src/styles/fonts.css
 tools/single.mjs      the single-file preview
 tools/reel.mjs        stills from headless Chrome, for checking changes
 ```

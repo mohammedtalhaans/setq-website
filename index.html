@@ -27,9 +27,7 @@
         "description": "SetQ measures every lift on pin-loaded gym machines with one line of infrared light."
       }
     </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&family=Geist+Mono:wght@400;500&family=Barlow+Condensed:ital,wght@1,900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/styles/fonts.css" />
     <link rel="stylesheet" href="/src/styles/main.css" />
     <link rel="stylesheet" href="/src/styles/static.css" />
     <!--noscript-->
@@ -73,8 +71,8 @@
     </nav>
 
     <!-- ============================== HOME: THE FILM ============================== -->
-    <div class="view" id="view-home">
-      <main id="film">
+    <div class="view" id="view-home" role="main" tabindex="-1">
+      <div id="film">
         <i class="anchor"></i><i class="anchor"></i><i class="anchor"></i><i class="anchor"></i><i class="anchor"></i><i class="anchor"></i><i class="anchor"></i>
 
         <section class="shot s1">
@@ -167,7 +165,7 @@
           </div>
           <p class="fig rv"><span>Fig. 07</span>Heron, Pharos, the app and Control</p>
         </section>
-      </main>
+      </div>
 
       <section class="sheet first" id="set-08">
         <div class="grid">
@@ -226,7 +224,7 @@
     </div>
 
     <!-- ============================== PRODUCT ============================== -->
-    <div class="view" id="view-product" hidden>
+    <div class="view" id="view-product" role="main" tabindex="-1" hidden>
       <section class="stage" data-pose="macro">
         <div class="copy">
           <p class="tag"><span class="plate">P</span>Product</p>
@@ -386,7 +384,7 @@
     </div>
 
     <!-- ============================== COMPANY ============================== -->
-    <div class="view" id="view-company" hidden>
+    <div class="view" id="view-company" role="main" tabindex="-1" hidden>
       <section class="sheet hero-sheet">
         <div class="grid">
           <p class="tag c-label"><span class="plate">C</span>Company</p>
@@ -471,7 +469,7 @@
     </div>
 
     <!-- ============================== INVESTORS ============================== -->
-    <div class="view" id="view-investors" hidden>
+    <div class="view" id="view-investors" role="main" tabindex="-1" hidden>
       <section class="stage" data-pose="floor" data-scrim>
         <div class="copy wide">
           <p class="tag"><span class="plate">I</span>Investors</p>
@@ -558,7 +556,7 @@
     </div>
 
     <!-- ============================== LEGAL: PRIVACY AND TERMS ============================== -->
-    <div class="view" id="view-legal" hidden>
+    <div class="view" id="view-legal" role="main" tabindex="-1" hidden>
       <section class="sheet hero-sheet">
         <div class="grid">
           <p class="tag c-label"><span class="plate">L</span>Legal</p>
@@ -720,7 +718,7 @@
               <li><strong>Enquiries.</strong> When you apply for a founding place, ask for the investor brief or write to us, the form prepares an email in your own mail app. When you send it we receive your name, your email address, your gym or firm and anything else you tell us. We use it to reply and to assess your request. We do not add you to a mailing list unless you ask.</li>
               <li><strong>Counting visits.</strong> We use Cloudflare Web Analytics to count visits to this site. It sets no cookies and does not follow you to other sites.</li>
               <li><strong>No advertising trackers.</strong> This site sets no advertising cookies and carries no advertising trackers.</li>
-              <li><strong>Delivery.</strong> Our hosting provider receives your network address and browser details in order to deliver the pages. The site loads its typefaces from Google Fonts, which receives your network address for the same reason.</li>
+              <li><strong>Delivery.</strong> Our hosting provider receives your network address and browser details in order to deliver the pages.</li>
             </ul>
           </div>
         </article>
@@ -1120,16 +1118,82 @@
       <div class="grid">
         <p class="mark c-wide">SetQ</p>
         <nav aria-label="Footer">
-          <div><h5>Product</h5><a href="/product" data-link>Heron</a><a href="/product" data-link>Meridian</a><a href="/product" data-link>Pharos</a><a href="/product" data-link>The app</a><a href="/product" data-link>Control</a></div>
-          <div><h5>Company</h5><a href="/company" data-link>A letter</a><a href="/company" data-link>How we build</a><a href="/company" data-link>Join us</a></div>
-          <div><h5>Investors</h5><a href="/investors" data-link>The room</a><a href="/investors" data-link>The model</a><a href="/investors" data-link>The brief</a></div>
-          <div><h5>Start</h5><a href="/founding-gyms" data-link>Founding gyms</a><a href="/" data-link>The film</a></div>
+          <div><h2 class="fh">Product</h2><a href="/product" data-link>Heron</a><a href="/product" data-link>Meridian</a><a href="/product" data-link>Pharos</a><a href="/product" data-link>The app</a><a href="/product" data-link>Control</a></div>
+          <div><h2 class="fh">Company</h2><a href="/company" data-link>A letter</a><a href="/company" data-link>How we build</a><a href="/company" data-link>Join us</a></div>
+          <div><h2 class="fh">Investors</h2><a href="/investors" data-link>The room</a><a href="/investors" data-link>The model</a><a href="/investors" data-link>The brief</a></div>
+          <div><h2 class="fh">Start</h2><a href="/founding-gyms" data-link>Founding gyms</a><a href="/" data-link>The film</a></div>
         </nav>
         <p class="legal c-wide"><span>© 2026 SetQ</span><span class="lk"><a href="/privacy" data-link>Privacy</a><a href="/terms" data-link>Terms</a></span><span>Designed in Australia. Built for every gym.</span><span>Every rep, seen.</span></p>
       </div>
     </footer>
 
     <div id="tip" aria-hidden="true"></div>
+    <script>
+      // A page opened directly (not the film) is shown at once: its words do not wait for the 3D
+      // scene, which joins when it is ready. This runs before the main script has even arrived, so
+      // it does the little a page needs straight away: arrivals, the menu, and the place to open at.
+      // The main script calls stop() and takes over.
+      (function () {
+        var body = document.body;
+        var route = body.dataset.route;
+        if (route === 'home' || body.classList.contains('loading') || !('IntersectionObserver' in window)) return;
+        var view = document.getElementById('view-' + route);
+        body.classList.add('early');
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (e.isIntersecting) {
+              e.target.classList.add('in');
+              io.unobserve(e.target);
+            }
+          });
+        }, { rootMargin: '0px 0px -12% 0px', threshold: 0.08 });
+        view.querySelectorAll('.sheet .grid > *, .slab .grid > *, [data-rv], #plates').forEach(function (n) { io.observe(n); });
+        var first = view.querySelector('.stage');
+        if (first) first.classList.add('in');
+        var menu = document.getElementById('menu');
+        var btn = document.querySelector('.menu-btn');
+        function toggle() {
+          var open = menu.hidden;
+          menu.hidden = !open;
+          btn.setAttribute('aria-expanded', String(open));
+          btn.textContent = open ? 'Close' : 'Menu';
+          body.classList.toggle('menu-open', open);
+        }
+        btn.addEventListener('click', toggle);
+        // Keep the header readable over whatever is under it until the main script takes this over.
+        var ticking = false;
+        function tone() {
+          ticking = false;
+          var hits = document.elementsFromPoint(window.innerWidth / 2, 44);
+          for (var i = 0; i < hits.length; i++) {
+            var sec = hits[i].closest && hits[i].closest('.sheet, .slab, .foot, .stage');
+            if (!sec) continue;
+            var paper = sec.classList.contains('sheet');
+            body.classList.toggle('ink', paper);
+            body.classList.toggle('onpaper', paper);
+            body.classList.toggle('oncoal', !paper && !sec.classList.contains('stage'));
+            break;
+          }
+        }
+        function onScroll() {
+          if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(tone);
+          }
+        }
+        window.addEventListener('scroll', onScroll, { passive: true });
+        var place = { terms: 'terms', 'account-deletion': 'delete' }[location.pathname.replace(/^\/+|\/+$/g, '').split('/').pop()];
+        var el = place && document.getElementById(place);
+        if (el) el.scrollIntoView();
+        window.__early = {
+          stop: function () {
+            io.disconnect();
+            btn.removeEventListener('click', toggle);
+            window.removeEventListener('scroll', onScroll);
+          },
+        };
+      })();
+    </script>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

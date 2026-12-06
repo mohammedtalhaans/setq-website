@@ -7,10 +7,10 @@
 .static .bar::before { display: none; }
 .static #film { height: auto; }
 .static .shot { position: relative; inset: auto; visibility: visible !important; pointer-events: auto; min-height: 88svh; display: flex; flex-direction: column; justify-content: center; padding: 132px var(--m) 88px; background: var(--void); border-bottom: 1px solid var(--rule); }
-.static .shot::after, .static .stage::after { display: none; }
+.static .shot::after, .static .stage .copy::after { display: none; }
 .static .shot .copy { position: relative; left: auto; right: auto; top: auto; bottom: auto; transform: none; width: min(100%, 780px); }
 .static .shot .fig, .static .shot .specs { position: static; margin-top: 44px; }
-.static .shot.ink, .static .copy.ink { color: var(--light); --fg: var(--light); --fg2: #b4b7bd; --fg3: #7d8188; --rule: rgba(255, 255, 255, 0.16); }
+.static .shot.ink, .static .copy.ink { color: var(--light); --fg: var(--light); --fg2: #b4b7bd; --fg3: #7d8188; --irt: var(--ir); --rule: rgba(255, 255, 255, 0.16); }
 .static .shot .btn.ink { background: var(--light); color: var(--ink); }
 .static .shot .btn.ink i { background: var(--ink); }
 .static .shot .btn.ink i::before { background: var(--light); }

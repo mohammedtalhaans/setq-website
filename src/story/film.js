@@ -20,8 +20,15 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const pad2 = (n) => String(Math.max(0, Math.round(n))).padStart(2, '0');
 
+// Three layouts: wide (desktop and tablets on their side), portrait (phones and tablets held
+// upright, and narrow windows), and short (a phone on its side). Short uses the wide composition,
+// with the subject beside the words, so it is not "portrait" even when the window is narrow.
+// The same rules are written in main.css; keep the two in step.
+export function isShort() {
+  return window.innerHeight <= 540 && window.innerWidth / window.innerHeight > 1.25;
+}
 export function isPortrait() {
-  return window.innerWidth <= 820 || window.innerWidth / window.innerHeight < 0.8;
+  return !isShort() && (window.innerWidth <= 820 || window.innerWidth / window.innerHeight < 0.8);
 }
 
 /* A keyframe track. Each key: [time, props, ease]. 'cut' jumps. */
@@ -148,13 +155,15 @@ export function buildTimeline(st) {
     if (tin !== null) {
       gsap.set(shot, { visibility: 'hidden' });
       tl.set(shot, { visibility: 'visible' }, tin - 0.02);
-      tl.fromTo(lines, { yPercent: 112 }, { yPercent: 0, duration: 0.26, ease: 'power3.out', stagger: 0.035, immediateRender: true }, tin);
+      // 126%, not 100%: tight line heights let the tops of tall letters reach past their line,
+      // and a smaller offset left slivers of them showing at the edge of the mask.
+      tl.fromTo(lines, { yPercent: 126 }, { yPercent: 0, duration: 0.26, ease: 'power3.out', stagger: 0.035, immediateRender: true }, tin);
       tl.fromTo(items, { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: 0.22, ease: 'power2.out', stagger: 0.03, immediateRender: true }, tin + 0.04);
     } else {
       gsap.set(shot, { visibility: 'visible' });
     }
     if (tout !== null) {
-      tl.fromTo(lines, { yPercent: 0 }, { yPercent: -112, duration: tend - tout, ease: 'power2.in', stagger: 0.012, immediateRender: false }, tout);
+      tl.fromTo(lines, { yPercent: 0 }, { yPercent: -126, duration: tend - tout, ease: 'power2.in', stagger: 0.012, immediateRender: false }, tout);
       tl.fromTo(items, { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -14, duration: (tend - tout) * 0.8, ease: 'power2.in', immediateRender: false }, tout);
       tl.set(shot, { visibility: 'hidden' }, tend + 0.02);
     }
@@ -362,6 +371,13 @@ export function createUI(world, st) {
     drawOverlays(dt, t, W, H, portrait, time, covered, false);
   }
 
+  // Writing the same text again makes the browser lay it out again; only write when it changes.
+  const say = (node, text) => {
+    if (node.textContent !== text) node.textContent = text;
+  };
+  // Label widths are measured once and again when the fonts arrive, since the fallback is wider.
+  let fontsIn = 0;
+  document.fonts?.ready.then(() => (fontsIn = 1));
   function drawOverlays(dt, t, W, H, portrait, time, covered, page) {
     if (covered) {
       gLine.style.opacity = gGraph.style.opacity = gCall.style.opacity = gDim.style.opacity = 0;
@@ -372,7 +388,8 @@ export function createUI(world, st) {
     if (!page && time < 1.4 && !portrait) {
       p3.set(1.9, HEAD_REST + lift - 0.55, 0.52);
       world.project(p3, a);
-      readout.style.transform = `translate(${a.x.toFixed(1)}px, ${(a.y - 60).toFixed(1)}px)`;
+      // The readout rides beside the plate, but never under the stack navigation at the window's edge.
+      readout.style.transform = `translate(${Math.min(a.x, W - 196 - 84).toFixed(1)}px, ${(a.y - 60).toFixed(1)}px)`;
       const v = Math.abs(lift - lastLift) / Math.max(dt, 0.001) / 10; // units are 10 cm
       vel += (v - vel) * Math.min(1, dt * 8);
       roH.textContent = String(Math.round(lift * 100)).padStart(3, '0');
@@ -437,10 +454,12 @@ export function createUI(world, st) {
           tk += `M${x.toFixed(1)} ${a.y} v${i % 5 ? 5 : 10}`;
         }
         ticks.setAttribute('d', tk);
+        // On a narrow graph the three labels would run into each other, so they shorten to numbers.
+        const tight = span / 3 < 80;
         repT.forEach((tEl, i) => {
           tEl.setAttribute('x', X((i + 0.3) / 3));
           tEl.setAttribute('y', a.y + 32);
-          tEl.textContent = `Rep ${pad2(i + 1)}`;
+          say(tEl, tight ? pad2(i + 1) : `Rep ${pad2(i + 1)}`);
           tEl.setAttribute('opacity', st.u2 * 3 > i + 0.05 ? 1 : 0.25);
         });
         const rx = X(1) + right * 0.075;
@@ -448,13 +467,17 @@ export function createUI(world, st) {
         rom.setAttribute('d', `M${rx - 6} ${a.y}h12M${rx - 6} ${top}h12M${rx} ${a.y}V${top}`);
         romT.setAttribute('x', rx - 14);
         romT.setAttribute('y', (a.y + top) / 2 - 2);
-        romT.textContent = '412 mm';
+        say(romT, '412 mm');
         romT2.setAttribute('x', rx - 14);
         romT2.setAttribute('y', (a.y + top) / 2 + 15);
-        romT2.textContent = 'Range';
-        nowT.setAttribute('x', hx + 16);
+        say(romT2, 'Range');
+        // The live reading follows the point. Near the right edge it moves to the point's left,
+        // so it never lands on the range label.
+        const flip = hx + 92 > rx - 76;
+        nowT.setAttribute('text-anchor', flip ? 'end' : 'start');
+        nowT.setAttribute('x', flip ? hx - 16 : hx + 16);
         nowT.setAttribute('y', hyy - 12);
-        nowT.textContent = `${Math.round(TRAVEL * 100 * repCurve(st.u2 * 3 * 0.9999))} mm`;
+        say(nowT, `${Math.round(TRAVEL * 100 * repCurve(st.u2 * 3 * 0.9999))} mm`);
         nowT.setAttribute('opacity', st.u2 > 0.01 && st.u2 < 0.995 ? 1 : 0);
       }
     }
@@ -471,7 +494,18 @@ export function createUI(world, st) {
         p3.y += c.part === 'base' ? 0.02 : c.part === 'shell' ? 0.04 : 0.008;
         world.project(p3, a);
         const k = clamp(st.callouts * 1.6 - i * 0.12);
-        const lx = a.x + (portrait ? 26 : 70) * k;
+        // A label must end inside the window and clear of the stack navigation. On a narrow screen
+        // its leader shortens to make room, and if that is not enough the lettering shrinks a little.
+        const size = portrait ? 10 : 12;
+        if (c.wFor !== `${size}:${fontsIn}`) {
+          c.wFor = `${size}:${fontsIn}`;
+          c.label.setAttribute('font-size', size);
+          c.w = c.label.getComputedTextLength();
+        }
+        const edge = W - (page ? 8 : 46);
+        const fit = clamp((edge - a.x - 18) / c.w, 0.72, 1);
+        c.label.setAttribute('font-size', (size * fit).toFixed(2));
+        const lx = Math.max(a.x + 8, Math.min(a.x + (portrait ? 26 : 70) * k, edge - c.w * fit - 10));
         c.dot.setAttribute('cx', a.x);
         c.dot.setAttribute('cy', a.y);
         c.line.setAttribute('x1', a.x);
@@ -481,7 +515,6 @@ export function createUI(world, st) {
         c.label.setAttribute('x', lx + 10);
         c.label.setAttribute('y', a.y + 4);
         c.label.setAttribute('opacity', k);
-        c.label.setAttribute('font-size', portrait ? 10 : 12);
       });
     }
 

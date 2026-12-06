@@ -38,6 +38,18 @@ const plain = (await fs.readFile('src/styles/static.css', 'utf8')).replace(/\/\*
 must(home, '</head>', 'the end of the head');
 home = home.replace('<!--noscript-->', '').replace('</head>', `<noscript><style>${plain}</style></noscript>\n  </head>`);
 
+// Preload the two faces every first screen is set in, so text does not wait for the stylesheet to
+// be read before its fonts start downloading.
+const css = home.match(/<link rel="stylesheet"[^>]*href="([^"]*\/)[^"/]+\.css"/);
+must(home, /<link rel="stylesheet"[^>]*href="[^"]*\.css"/, 'the stylesheet link');
+const assets = await fs.readdir(path.join(out, 'assets'));
+const preload = ['hanken-grotesk-normal-core', 'newsreader-italic-core']
+  .map((stem) => assets.find((f) => f.startsWith(stem) && f.endsWith('.woff2')))
+  .filter(Boolean)
+  .map((f) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="${css[1]}${f}" />`)
+  .join('\n    ');
+if (preload) home = home.replace(/(<link rel="stylesheet")/, `${preload}\n    $1`);
+
 function page(p) {
   let h = home;
   const url = `${ORIGIN}${p.canonical || p.file}`;
@@ -48,12 +60,15 @@ function page(p) {
   h = h.replace(/(<meta property="og:title" content=")[^"]*(")/, `$1${esc(p.title)}$2`);
   h = h.replace(/(<meta property="og:description" content=")[^"]*(")/, `$1${esc(p.desc)}$2`);
   h = h.replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${url}$2`);
+  // No "loading" class: a page shows its words at once and the scene joins later (see the early
+  // script in index.html). Only the film waits behind the loader.
   must(h, '<body class="loading" data-route="home">', 'the body tag');
-  h = h.replace('<body class="loading" data-route="home">', `<body class="loading${p.paper ? ' ink onpaper' : ''}" data-route="${p.view}">`);
-  must(h, '<div class="view" id="view-home">', 'the home view');
-  must(h, `<div class="view" id="view-${p.view}" hidden>`, `the ${p.view} view`);
-  h = h.replace('<div class="view" id="view-home">', '<div class="view" id="view-home" hidden>');
-  h = h.replace(`<div class="view" id="view-${p.view}" hidden>`, `<div class="view" id="view-${p.view}">`);
+  h = h.replace('<body class="loading" data-route="home">', `<body class="${p.paper ? 'ink onpaper' : ''}" data-route="${p.view}">`);
+  const tag = (id, hidden) => `<div class="view" id="view-${id}" role="main" tabindex="-1"${hidden ? ' hidden' : ''}>`;
+  must(h, tag('home', false), 'the home view');
+  must(h, tag(p.view, true), `the ${p.view} view`);
+  h = h.replace(tag('home', false), tag('home', true));
+  h = h.replace(tag(p.view, true), tag(p.view, false));
   return h;
 }
 
